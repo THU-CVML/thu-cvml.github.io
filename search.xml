@@ -241,8 +241,9 @@ https://github.com/luotc-why/ICLR26-PromptHub.</p>
 </div>
 <div class="note primary"><h2
 id="icassp2026-dart-a-dual-modality-adaptive-representation-with-divergence-training-framework-for-zs-cir"><a
-href="">ICASSP2026: DART: a Dual-modality Adaptive Representation with
-divergence Training framework for ZS-CIR</a></h2>
+href="https://thu-cvml.github.io/2024/12/11/科研快讯/">ICASSP2026: DART:
+a Dual-modality Adaptive Representation with divergence Training
+framework for ZS-CIR</a></h2>
 <h3 id="author-刘顺宁">Author: 刘顺宁</h3>
 <h3 id="abstract">Abstract</h3>
 <p>Zero-Shot Composed Image Retrieval (ZS-CIR) retrieves target images
@@ -264,8 +265,9 @@ retrieval accuracy and generalization to novel compositions.</p>
 </div>
 <div class="note primary"><h2
 id="icassp2026-fedprotoalign-federated-prototype-alignment-under-identity-inconsistency-for-gait-recognition"><a
-href="">ICASSP2026: FEDPROTOALIGN: FEDERATED PROTOTYPE ALIGNMENT UNDER
-IDENTITY INCONSISTENCY FOR GAIT RECOGNITION</a></h2>
+href="https://thu-cvml.github.io/2024/12/11/科研快讯/">ICASSP2026:
+FEDPROTOALIGN: FEDERATED PROTOTYPE ALIGNMENT UNDER IDENTITY
+INCONSISTENCY FOR GAIT RECOGNITION</a></h2>
 <h3 id="author-林郴">Author: 林郴</h3>
 <h3 id="abstract">Abstract</h3>
 <p>Gait recognition is a practical biometric technique for public safety
@@ -289,8 +291,9 @@ identity inconsistency.</p>
 </div>
 <div class="note primary"><h2
 id="icassp2026-3gem-pooling-direction-aware-and-compact-global-descriptors-for-visual-place-recognition"><a
-href="">ICASSP2026: 3GeM Pooling: Direction-Aware and Compact Global
-Descriptors for Visual Place Recognition</a></h2>
+href="https://thu-cvml.github.io/2024/12/11/科研快讯/">ICASSP2026: 3GeM
+Pooling: Direction-Aware and Compact Global Descriptors for Visual Place
+Recognition</a></h2>
 <h3 id="author-张欣瑶">Author: 张欣瑶</h3>
 <h3 id="abstract">Abstract</h3>
 <p>isual Place Recognition (VPR) is crucial for applications such as
@@ -312,8 +315,8 @@ results on multiple challenging VPR benchmarks.</p>
 </div>
 <div class="note primary"><h2
 id="icassp2026-viscortex-hierarchical-cortical-fusion-for-fmri-image-decoding"><a
-href="">ICASSP2026: VISCORTEX: HIERARCHICAL CORTICAL FUSION FOR FMRI
-IMAGE DECODING</a></h2>
+href="https://thu-cvml.github.io/2024/12/11/科研快讯/">ICASSP2026:
+VISCORTEX: HIERARCHICAL CORTICAL FUSION FOR FMRI IMAGE DECODING</a></h2>
 <h3 id="author-成果">Author: 成果</h3>
 <h3 id="abstract">Abstract</h3>
 <p>Functional magnetic resonance imaging (fMRI) enables visual decoding,
@@ -393,23 +396,6 @@ href="">AAAI2026: M3Time: LLM-Enhanced Multi-Modal, Multi-Scale, and
 Multi-Frequency Multivariate TimeSeries Forecasting</a></h2>
 <h3 id="author-贾书凝">Author: 贾书凝</h3>
 <h3 id="abstract">Abstract</h3>
-<p>Multivariate Time Series Forecasting (MTSF) aims to capture the
-dependencies among multiple variables and their temporal dynamics to
-predict future values. In recent years, Large Language Models (LLMs)
-have set a new paradigm for MTSF, incorporating external knowledge into
-the modeling process through textual prompts. However, we observe that
-current LLM-based methods fail to exploit these priors due to their
-coarse-grained representation of time series data, which hinders
-effective alignment of the two modals. To address this, we propose
-M3Time, a multi-modal, multi-scale, and multi-frequency framework for
-multivariate time series forecasting. It enhances the quality of time
-series representations and facilitates the integration of LLM semantic
-priors with fine-grained temporal features. Additionally, M3Time further
-improved training stability and model robustness with an adaptive mixed
-loss function, which dynamically balances L1 and L2 error terms.
-Experiment results on seven real-world public datasets show that M3Time
-consistently outperforms state-of-the-art methods, underscoring its
-effectiveness.</p>
 </div>
 <div class="note primary"><h2
 id="tpami-selavpr-towards-seamless-adaptation-of-foundation-models-for-efficient-place-recognition"><a

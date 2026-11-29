@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f8f4">
+  <meta name="description" content="探索 AlphaReward 生成的透明视频，在不同背景和 Alpha 遮罩之间切换，观察每一帧的颜色、边缘与透明度。">
+  <title>Alpha 透明生成系列 · AlphaReward 透明视频生成</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./style.css">
+  <script type="application/json" id="local-manifest">{"series":"Alpha 透明生成系列","module":"AlphaReward","description":"面向透明视频生成的多视图反馈强化学习框架，支持同步输出前景色彩与逐帧 Alpha 透明通道。","cases":[{"id":"dandelion","title":"风中的蒲公英","category":"细丝与分离运动","note":"从花球右侧追一粒飘走的种子。黑底衬出它的伞状绒毛，切到 Alpha 还能看到绒毛之间透出的细小空隙。","prompt":"Generate on a transparent background: A white dandelion seed head on a slender green stem sways gently. A puff of wind lifts several individual parachute seeds, which drift sideways with their fine white filaments spread out.","seed":1127301,"sdeSeed":1137301,"eta":0.7,"guidance":4.5,"fps":16,"frames":81,"width":832,"height":480,"poster":"media/dandelion/poster.webp","cutout":"media/dandelion/rgba.png","transparent":"media/dandelion/rgba.webm","views":{"checker":"media/dandelion/checker.mp4","black":"media/dandelion/black.mp4","white":"media/dandelion/white.mp4","alpha":"media/dandelion/alpha.mp4"}},{"id":"ink-bloom","title":"青蓝与紫红墨流","category":"体积与半透明","note":"两股墨流从上方卷下来，一部分聚成浓密的团块，一部分被拉成细丝。切到 Alpha，可以沿着灰度变化找出薄墨的位置。","prompt":"Generate on a transparent background: Two suspended plumes of vivid cyan and magenta ink bloom and fold into each other, stretching outward into fine translucent tendrils. Fixed close-up of the swirling ink.","seed":1127305,"sdeSeed":1137305,"eta":0.7,"guidance":4.5,"fps":16,"frames":81,"width":832,"height":480,"poster":"media/ink-bloom/poster.webp","cutout":"media/ink-bloom/rgba.png","transparent":"media/ink-bloom/rgba.webm","views":{"checker":"media/ink-bloom/checker.mp4","black":"media/ink-bloom/black.mp4","white":"media/ink-bloom/white.mp4","alpha":"media/ink-bloom/alpha.mp4"}},{"id":"peacock-feather","title":"翻转的孔雀羽","category":"纤细轮廓","note":"羽毛转到侧面时，蓝绿色眼斑变窄。等它重新展开，暂停切换黑底和白底，看细羽枝之间露出的背景。","prompt":"Generate on a transparent background: A single long peacock feather floats and slowly turns, revealing the shimmering turquoise and bronze eye near its tip. Delicate filaments fan outward from the central quill.","seed":1127304,"sdeSeed":1137304,"eta":0.7,"guidance":4.5,"fps":16,"frames":81,"width":832,"height":480,"poster":"media/peacock-feather/poster.webp","cutout":"media/peacock-feather/rgba.png","transparent":"media/peacock-feather/rgba.webm","views":{"checker":"media/peacock-feather/checker.mp4","black":"media/peacock-feather/black.mp4","white":"media/peacock-feather/white.mp4","alpha":"media/peacock-feather/alpha.mp4"}},{"id":"blue-morpho","title":"蓝闪蝶展翼","category":"翅面与触角","note":"双翼轻轻开合，翅面从深蓝变到亮青。画面停住后，黑底适合看翅面的反光，白底可以辨认两根细触角。","prompt":"Generate on a transparent background: A single iridescent blue morpho butterfly hovers in place and opens and closes its wings, showing luminous blue scales, dark veins, slender legs and delicate antennae. Full butterfly in view.","seed":1127300,"sdeSeed":1137300,"eta":0.7,"guidance":4.5,"fps":16,"frames":81,"width":832,"height":480,"poster":"media/blue-morpho/poster.webp","cutout":"media/blue-morpho/rgba.png","transparent":"media/blue-morpho/rgba.webm","views":{"checker":"media/blue-morpho/checker.mp4","black":"media/blue-morpho/black.mp4","white":"media/blue-morpho/white.mp4","alpha":"media/blue-morpho/alpha.mp4"}},{"id":"bubbles","title":"虹彩气泡","category":"透明薄膜","note":"把画面停在气泡重叠的一帧，再切换黑底和白底。背景透过泡心，彩色反光仍沿着泡壁移动。","prompt":"Generate on a transparent background: A cluster of iridescent soap bubbles floats upward and wobbles gently, catching rainbow reflections across thin transparent walls.","seed":1126003,"sdeSeed":1136003,"eta":0.5,"guidance":5.0,"fps":16,"frames":81,"width":832,"height":480,"poster":"media/bubbles/poster.webp","cutout":"media/bubbles/rgba.png","transparent":"media/bubbles/rgba.webm","views":{"checker":"media/bubbles/checker.mp4","black":"media/bubbles/black.mp4","white":"media/bubbles/white.mp4","alpha":"media/bubbles/alpha.mp4"}},{"id":"strawberry","title":"草莓落水","category":"液体飞溅","note":"逐帧看草莓触水时张开的水冠。切到 Alpha，可以单独辨认飞离水面的细小水滴。","prompt":"Generate on a transparent background: A ripe red strawberry drops downward and splashes a crown of glossy water droplets outward in slow motion.","seed":1126005,"sdeSeed":1136005,"eta":0.5,"guidance":5.0,"fps":16,"frames":81,"width":832,"height":480,"poster":"media/strawberry/poster.webp","cutout":"media/strawberry/rgba.png","transparent":"media/strawberry/rgba.webm","views":{"checker":"media/strawberry/checker.mp4","black":"media/strawberry/black.mp4","white":"media/strawberry/white.mp4","alpha":"media/strawberry/alpha.mp4"}},{"id":"jellyfish","title":"粉色水母","category":"半透明生物","note":"看伞盖在收缩和舒展之间改变轮廓。黑底衬出细长触须，遮罩则能看出触须末端渐淡的位置。","prompt":"Generate on a transparent background: A bioluminescent pink jellyfish pulses its translucent bell rhythmically while delicate trailing tentacles drift upward.","seed":1126200,"sdeSeed":1136200,"eta":0.5,"guidance":5.0,"fps":16,"frames":81,"width":832,"height":480,"poster":"media/jellyfish/poster.webp","cutout":"media/jellyfish/rgba.png","transparent":"media/jellyfish/rgba.webm","views":{"checker":"media/jellyfish/checker.mp4","black":"media/jellyfish/black.mp4","white":"media/jellyfish/white.mp4","alpha":"media/jellyfish/alpha.mp4"}},{"id":"smoke","title":"上升的烟雾","category":"体积透明度","note":"烟柱中央较浓，外缘卷出很薄的细丝。白底上的薄烟很淡，切到 Alpha 仍能沿着灰度渐变看清它的走向。","prompt":"Generate on a transparent background: Thick wisps of pale gray smoke rise steadily from the bottom center, curling, billowing, and softly thinning near the top.","seed":1126006,"sdeSeed":1136006,"eta":0.5,"guidance":5.0,"fps":16,"frames":81,"width":832,"height":480,"poster":"media/smoke/poster.webp","cutout":"media/smoke/rgba.png","transparent":"media/smoke/rgba.webm","views":{"checker":"media/smoke/checker.mp4","black":"media/smoke/black.mp4","white":"media/smoke/white.mp4","alpha":"media/smoke/alpha.mp4"}},{"id":"hummingbird","title":"悬停的蜂鸟","category":"快速运动","note":"拖动时间轴看翅膀扫过的不同位置，再对照细长的鸟喙。同一帧里，翼缘和鸟身呈现不同的清晰程度。","prompt":"Generate on a transparent background: A vibrant green hummingbird hovers in profile while beating its wings rapidly and turning its head slightly.","seed":1126204,"sdeSeed":1136204,"eta":0.5,"guidance":5.0,"fps":16,"frames":81,"width":832,"height":480,"poster":"media/hummingbird/poster.webp","cutout":"media/hummingbird/rgba.png","transparent":"media/hummingbird/rgba.webm","views":{"checker":"media/hummingbird/checker.mp4","black":"media/hummingbird/black.mp4","white":"media/hummingbird/white.mp4","alpha":"media/hummingbird/alpha.mp4"}},{"id":"samoyed","title":"白色萨摩耶","category":"毛发边缘","note":"黑底衬出卷尾和颈部外缘的白毛。暂停后切到白底，观察同一簇毛发如何融入浅色背景。","prompt":"Generate on a transparent background: A fluffy white Samoyed dog trots happily in profile with its furry tail wagging and soft coat bouncing.","seed":1126001,"sdeSeed":1136001,"eta":0.5,"guidance":5.0,"fps":16,"frames":81,"width":832,"height":480,"poster":"media/samoyed/poster.webp","cutout":"media/samoyed/rgba.png","transparent":"media/samoyed/rgba.webm","views":{"checker":"media/samoyed/checker.mp4","black":"media/samoyed/black.mp4","white":"media/samoyed/white.mp4","alpha":"media/samoyed/alpha.mp4"}},{"id":"lantern","title":"发光的提灯","category":"柔和光晕","note":"沿金属灯架向外看，橙色光晕逐渐变淡。Alpha 视图里能同时看到提环的细轮廓和灯罩旁的一圈灰色渐变。","prompt":"Generate on a transparent background: An enchanted iron lantern swings gently from a top ring, casting a warm soft amber glow halo around its glass chamber.","seed":1126007,"sdeSeed":1136007,"eta":0.5,"guidance":5.0,"fps":16,"frames":81,"width":832,"height":480,"poster":"media/lantern/poster.webp","cutout":"media/lantern/rgba.png","transparent":"media/lantern/rgba.webm","views":{"checker":"media/lantern/checker.mp4","black":"media/lantern/black.mp4","white":"media/lantern/white.mp4","alpha":"media/lantern/alpha.mp4"}}]}</script>
+  <script src="./local-gallery.js" defer></script>
+  <script src="./app.js" defer></script>
+<style id="cvml-return-style">
+.cvml-return-bar {
+  position: fixed;
+  top: 12px;
+  left: 14px;
+  z-index: 99999;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 9999px;
+  background: #660874;
+  color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  box-shadow: 0 6px 20px rgba(45, 4, 52, 0.30);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  text-decoration: none !important;
+  transition: background-color .18s ease, border-color .18s ease, transform .18s ease, box-shadow .18s ease, color .18s ease;
+}
+.cvml-return-bar:hover {
+  background: #4e065a;
+  border-color: rgba(233, 213, 255, 0.65);
+  color: #ffffff !important;
+  box-shadow: 0 8px 24px rgba(78, 6, 90, 0.42);
+  transform: translateY(-1px);
+  text-decoration: none !important;
+}
+.cvml-return-bar:focus-visible {
+  outline: 2px solid #d8b4fe;
+  outline-offset: 3px;
+}
+.cvml-return-bar svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+@media (max-width: 640px) {
+  .cvml-return-bar {
+    top: 8px;
+    left: 10px;
+    padding: 6px 11px;
+    font-size: 12px;
+  }
+}
+
+.topbar { padding-top: 4px; }
+.topbar-inner { padding-left: 180px; }
+.alpha-series-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: #e6ece5;
+  border: 1px solid #cdd9ce;
+}
+.alpha-series-tabs a {
+  padding: 6px 14px !important;
+  border-radius: 999px;
+  font-size: 0.88rem !important;
+  font-weight: 600 !important;
+  color: #2f4739 !important;
+  text-decoration: none !important;
+  transition: background-color .16s ease, color .16s ease;
+}
+.alpha-series-tabs a:hover {
+  background: #f3f7f2;
+  text-decoration: none !important;
+}
+.alpha-series-tabs a.is-active {
+  background: #173a2c;
+  color: #f2fbf3 !important;
+}
+@media (max-width: 1040px) {
+  .topbar-inner { padding-left: 0; padding-top: 50px; padding-bottom: 10px; flex-wrap: wrap; row-gap: 10px; }
+  .topbar nav { flex-wrap: wrap; max-width: 100%; gap: 8px 14px; }
+  .alpha-series-tabs { max-width: 100%; flex-wrap: wrap; border-radius: 16px; }
+}
+@media (max-width: 520px) {
+  .alpha-series-tabs { width: 100%; justify-content: center; border-radius: 14px; }
+  .alpha-series-tabs a {
+    flex: 1 1 auto;
+    text-align: center;
+    padding: 6px 10px !important;
+    font-size: 0.8rem !important;
+  }
+  .checkpoint { max-width: 100%; flex-wrap: wrap; }
+  .checkpoint-value { white-space: normal; }
+}
+</style>
+</head>
+<body>
+<a class="cvml-return-bar" href="/Showcase/" aria-label="返回 CVML 成果展厅"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 8H3.5M7.5 4L3.5 8l4 4"/></svg><span>返回 CVML 成果展厅</span></a>
+  <a class="skip" href="#examples">跳至视频样例</a>
+  <header class="topbar">
+    <div class="shell topbar-inner gallery-navigation">
+      <a class="wordmark" href="./index.html" aria-label="Alpha 透明生成系列">
+        <span class="brand-mark" aria-hidden="true">α</span>
+        <span>Alpha <span class="wordmark-tail">透明生成系列</span></span>
+      </a>
+      <nav aria-label="系列导航">
+        <div class="alpha-series-tabs" role="tablist" aria-label="切换视频与图像模块">
+          <a href="./index.html" class="is-active" aria-current="page">透明视频 · AlphaReward</a>
+          <a href="./omnialpha.html">透明图像 · OmniAlpha</a>
+        </div>
+        <a href="#method">训练方法</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <div class="shell">
+      <section class="intro" aria-labelledby="page-title">
+        <div>
+          <h1 id="page-title">从文字生成透明视频<span class="period" aria-hidden="true">.</span></h1>
+          <p>AlphaReward 用多视图反馈训练视频生成模型，让每一帧同时保留颜色和透明度。</p>
+        </div>
+        <div class="checkpoint" aria-label="多视图奖励强化学习对齐的透明视频生成">
+          <span class="checkpoint-label">透明视频模块 · AlphaReward</span>
+          <span class="checkpoint-value">RGBA 四通道 <span class="middle-dot">/</span> 多视图反馈对齐</span>
+        </div>
+      </section>
+
+      <section id="examples" aria-label="生成视频样例">
+        <div class="viewer-grid">
+          <div class="viewer">
+            <div class="viewer-head">
+              <h2 id="case-title">视频预览</h2>
+              <div class="modes" role="group" aria-label="预览视图">
+                <button type="button" data-view="checker" aria-pressed="false"><i class="swatch swatch-checker" aria-hidden="true"></i>棋盘</button>
+                <button type="button" data-view="black" aria-pressed="true"><i class="swatch swatch-black" aria-hidden="true"></i>黑底</button>
+                <button type="button" data-view="white" aria-pressed="false"><i class="swatch swatch-white" aria-hidden="true"></i>白底</button>
+                <button type="button" data-view="alpha" aria-pressed="false"><i class="swatch swatch-alpha" aria-hidden="true"></i>Alpha</button>
+              </div>
+            </div>
+            <div class="playback" id="playback">
+              <div class="screen" id="screen">
+                <video id="video" preload="metadata" playsinline muted loop aria-label="生成视频预览"></video>
+                <p id="player-status" class="player-status" role="status">正在读取样例…</p>
+              </div>
+              <div class="transport">
+                <button class="play-button" id="play" type="button" disabled aria-label="播放视频" title="播放视频"><span class="play-icon" aria-hidden="true"></span></button>
+                <input id="scrubber" type="range" min="0" max="1" step="1" value="0" aria-label="逐帧定位" disabled>
+                <output class="frame-count" id="frame-count" for="scrubber">— 帧</output>
+                <button class="fullscreen-button" id="fullscreen" type="button" aria-label="全屏预览" title="全屏预览"><span class="fullscreen-icon" aria-hidden="true"></span></button>
+              </div>
+              <p class="alpha-key" id="alpha-key" hidden>遮罩中，黑色表示透明，白色表示不透明，灰色表示半透明。</p>
+            </div>
+          </div>
+          <aside class="catalog" aria-labelledby="catalog-title">
+            <div class="catalog-heading">
+              <h2 id="catalog-title">精选样例</h2>
+              <span id="sample-count" class="sample-count"></span>
+            </div>
+            <div class="catalog-window">
+              <div class="catalog-list" id="catalog-list" role="group" aria-label="选择视频样例"></div>
+            </div>
+          </aside>
+        </div>
+
+        <div class="case-details" id="case-details" hidden>
+          <div class="observation">
+            <h3>观察要点</h3>
+            <p id="case-note"></p>
+            <p id="case-format" class="case-format"></p>
+          </div>
+          <div class="prompt">
+            <h3>生成提示词</h3>
+            <p id="case-prompt" lang="en"></p>
+            <div class="sample-actions">
+              <span class="seed" id="case-seed"></span>
+              <a id="video-download" download>下载透明视频</a>
+              <a id="cutout-link" download>下载透明样帧 PNG</a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <section class="method" id="method" aria-labelledby="method-title">
+      <div class="shell">
+        <div class="method-heading">
+          <h2 id="method-title">透明度如何参与训练</h2>
+          <p>AlphaReward 为同一句提示词并行采样多个候选视频。候选序列共享起始噪声，沿各自独立的随机轨迹采样，再按组内多视图奖励差异更新模型。</p>
+        </div>
+        <div class="method-grid">
+          <article>
+            <h3>生成四通道视频</h3>
+            <p>Wan2.1-T2V-14B 根据文本生成视频潜变量，由 AlphaVAE 解码为逐帧 RGBA。RGB 记录前景色，Alpha 控制背景透过的程度。</p>
+          </article>
+          <article>
+            <h3>在多种背景下评价</h3>
+            <p>Teacher 对照黑底、白底和 Alpha 遮罩，评估文意契合度、画面质量、透明质量与时序。另一个美学模型为白底合成画面评分。</p>
+          </article>
+          <article>
+            <h3>用相对奖励更新生成器</h3>
+            <p>五项分数归一化后，加权得到视频奖励。透明质量取 <strong>1.5 倍权重</strong>，其余各取 1 倍。GRPO 比较同组候选，更新生成器的 LoRA 参数。</p>
+          </article>
+        </div>
+        <p class="training-origin">AlphaReward 与 OmniAlpha 共同构成 Alpha 透明生成系列，实现从原生 RGBA 透明视频生成到多任务透明图像生成与编辑的统一覆盖。</p>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

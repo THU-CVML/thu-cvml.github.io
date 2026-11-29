@@ -1,0 +1,83 @@
+.omni-page { padding-bottom: clamp(3rem, 6vw, 6rem); }
+.omni-intro { padding-bottom: clamp(1.3rem, 2.1vw, 2.25rem); }
+.omni-intro h1 { font-size: clamp(2.12rem, 4.1vw, 4.3rem); }
+.omni-intro h1 [lang="en"] { letter-spacing: -.072em; }
+.omni-gallery { scroll-margin-top: 1rem; }
+.gallery-status { padding: .85rem 0; color: var(--muted); }
+
+.task-picker { display: flex; align-items: stretch; flex-wrap: wrap; gap: .24rem; padding: .3rem; background: #e6ece5; border-radius: .65rem; }
+.task-picker button { flex: 1 1 auto; min-height: 2.8rem; padding: .45rem .9rem; border: 1px solid transparent; border-radius: .42rem; background: transparent; color: #354d3f; font-weight: 610; }
+.task-picker button:hover { background: #f0f4ed; }
+.task-picker button[aria-pressed="true"] { background: #19392c; color: #eff8ec; }
+.task-summary { margin: .8rem 0 1.1rem; color: var(--muted); font-size: 1rem; }
+.omni-layout { display: grid; grid-template-columns: minmax(0, 1fr) clamp(15rem, 21vw, 20rem); align-items: start; gap: clamp(1rem, 2.55vw, 2.65rem); }
+
+.omni-board { min-width: 0; background: #111c18; color: #f2f5ed; border-radius: .78rem; overflow: hidden; }
+.omni-board-head { min-height: 3.45rem; padding: .48rem clamp(.75rem, 1.3vw, 1.2rem); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .4rem .7rem; }
+.omni-board-head h2 { font-size: clamp(1.05rem, 1.5vw, 1.4rem); line-height: 1.35; font-weight: 650; letter-spacing: -.03em; }
+.omni-board-head .modes { flex-wrap: wrap; }
+.layer-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: .4rem .8rem; padding: .6rem .8rem; border-top: 1px solid #344239; }
+.layer-row > span { font-size: .84rem; color: #c1d3c3; }
+.layer-picker, .input-picker { display: flex; flex-wrap: wrap; gap: .3rem; }
+.layer-picker button, .input-picker button { border: 1px solid #63746a; border-radius: .3rem; background: transparent; color: #d7e2d8; font-size: .88rem; padding: .27rem .6rem; min-height: 1.92rem; }
+.layer-picker button:hover, .input-picker button:hover { background: #304438; }
+.layer-picker button[aria-pressed="true"], .input-picker button[aria-pressed="true"] { color: #132c20; background: #d3f7d5; border-color: #d3f7d5; }
+.image-pair { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 2px; background: #536059; }
+.image-pair.single { grid-template-columns: minmax(0,1fr); }
+.plate { margin: 0; min-width: 0; display: flex; flex-direction: column; background: #24342b; }
+.plate figcaption { min-height: 2.35rem; display: flex; flex-wrap: wrap; align-items: center; gap: .32rem .6rem; padding: .36rem .85rem; color: #e3ebe2; font-size: .87rem; font-weight: 570; }
+.original-link { margin-left: auto; color: #c5d7c8; font-size: .82rem; text-decoration: underline; text-underline-offset: .18em; }
+.image-stage { display: grid; place-items: center; position: relative; height: clamp(16rem, 32vw, 32rem); margin-top: auto; background: #e5e9e4; }
+.single .image-stage { height: clamp(21rem, 44vw, 36rem); }
+.image-stage[data-mode="black"], .image-stage[data-mode="alpha"], .image-stage[data-mode="mask"] { background: #000; }
+.image-stage[data-mode="white"] { background: #fff; }
+.image-stage[data-mode="checker"] { background-color: #d2d9d0; background-image: conic-gradient(#e9ece8 25%, transparent 0 50%, #e9ece8 0 75%, transparent 0); background-size: 2rem 2rem; }
+.image-stage img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: contain; font-size: .85rem; }
+.board-footer { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .35rem 1rem; min-height: 2.9rem; padding: .48rem 1rem; }
+.omni-format { color: #c6d5c8; font: .84rem/1.5 var(--mono); }
+.board-footer a { color: #cdf5d0; text-underline-offset: .19rem; font-size: .93rem; font-weight: 550; }
+.omni-alpha-key { padding: 0 1rem .75rem; color: #c8d8c9; font-size: .875rem; }
+
+.omni-sidebar { min-width: 0; }
+.omni-cases { display: grid; gap: .18rem; padding: .46rem 0 .65rem; }
+.omni-case { display: grid; grid-template-columns: clamp(3.9rem, 6vw, 5.8rem) minmax(0,1fr); align-items: center; gap: .7rem; padding: .34rem .44rem; width: 100%; border: 1px solid transparent; border-radius: .52rem; color: #223b2c; background: transparent; text-align: left; font-size: .97rem; font-weight: 610; }
+.omni-case:hover { background: #edf1e9; }
+.omni-case[aria-pressed="true"] { background: #e2efdf; border-color: #b4cdb3; }
+.case-thumb { display: block; width: 100%; height: 3.3rem; border-radius: .24rem; background: #dbe2d9; object-fit: contain; }
+.case-copy { border-top: 1px solid var(--line); padding-top: 1rem; display: grid; gap: .95rem; }
+.case-copy h3 { margin: 0 0 .28rem; color: var(--accent); font-size: .88rem; font-weight: 650; }
+.case-copy section p { font-size: .98rem; line-height: 1.65; overflow-wrap: anywhere; }
+#case-prompt { color: #425549; }
+.case-copy .seed { font-size: .83rem; }
+
+@media (max-width: 55rem) {
+  .omni-layout { grid-template-columns: minmax(0,1fr) 13.8rem; }
+  .plate figcaption { padding-inline: .55rem; }
+  .omni-case { grid-template-columns: 3.8rem minmax(0,1fr); }
+}
+@media (max-width: 45rem) {
+  .omni-layout { grid-template-columns: minmax(0,1fr); }
+  .omni-intro { gap: .65rem; }
+  .omni-intro .checkpoint { display: grid; gap: .1rem; }
+  .task-picker { gap: .15rem; }
+  .task-picker button { min-height: 2.35rem; padding: .36rem .65rem; font-size: .9rem; }
+  .task-summary { margin: .65rem 0 .8rem; }
+  .omni-board-head { padding: .5rem .65rem; }
+  .image-stage { height: clamp(12rem, 43vw, 22rem); }
+  .single .image-stage { height: clamp(17rem, 68vw, 26rem); }
+  .board-footer { padding-inline: .7rem; }
+  .omni-cases { display: flex; overflow-x: auto; gap: .35rem; padding-block: .55rem; }
+  .omni-case { flex: 0 0 7.15rem; display: block; padding: .33rem; align-self: stretch; }
+  .case-thumb { height: 4rem; margin-bottom: .3rem; }
+  .omni-case span { display: block; line-height: 1.4; }
+  .case-copy { padding-top: .8rem; }
+}
+@media (max-width: 30rem) {
+  .omni-board-head .modes button { padding-inline: .42rem; }
+  .omni-intro h1 { font-size: clamp(1.8rem, 7.85vw, 2.15rem); }
+  .image-pair { gap: 1px; }
+  .plate figcaption { padding: .25rem .4rem; min-height: 2rem; gap: .22rem; font-size: .82rem; }
+  .original-link { font-size: .77rem; }
+  .input-picker { gap: .12rem; }
+  .input-picker button { font-size: .75rem; padding: .18rem .28rem; min-height: 1.55rem; }
+}

@@ -1,0 +1,977 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#081012">
+  <meta name="description" content="RAPID: Turning Instruction-Based Image Editors into Precise and Complete Object Removers. 免训练、掩码引导的精准完整物体与物理效果移除框架。">
+  <title>RAPID · 精准完整物体移除</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b1719'/%3E%3Cpath d='M9 22V10h7.5a4.5 4.5 0 0 1 0 9H13m4-2 5 5' fill='none' stroke='%2334d399' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <style id="cvml-return-style">
+    .cvml-return-bar {
+      position: fixed;
+      top: 12px;
+      left: 14px;
+      z-index: 99999;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 9999px;
+      background: #660874;
+      color: #ffffff !important;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      box-shadow: 0 6px 20px rgba(45, 4, 52, 0.36);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.2;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      text-decoration: none !important;
+      transition: background-color .18s ease, border-color .18s ease, transform .18s ease, box-shadow .18s ease, color .18s ease;
+    }
+    .cvml-return-bar:hover {
+      background: #4e065a;
+      border-color: rgba(233, 213, 255, 0.65);
+      color: #ffffff !important;
+      box-shadow: 0 8px 24px rgba(78, 6, 90, 0.46);
+      transform: translateY(-1px);
+    }
+    .cvml-return-bar:focus-visible {
+      outline: 2px solid #d8b4fe;
+      outline-offset: 3px;
+    }
+    .cvml-return-bar svg {
+      width: 14px;
+      height: 14px;
+      flex: none;
+    }
+    @media (max-width: 640px) {
+      .cvml-return-bar {
+        top: 8px;
+        left: 10px;
+        padding: 6px 11px;
+        font-size: 12px;
+      }
+    }
+  </style>
+  <style>
+    :root {
+      --bg: #071012;
+      --bg-elev: #0d1a1d;
+      --bg-card: #102024;
+      --border: rgba(148, 210, 194, 0.14);
+      --border-strong: rgba(52, 211, 153, 0.42);
+      --ink: #eef7f5;
+      --muted: #93b0aa;
+      --accent: #34d399;
+      --accent-soft: rgba(52, 211, 153, 0.14);
+      --cyan: #38bdf8;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 76px; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(ellipse 80% 50% at 50% -10%, rgba(52, 211, 153, 0.12), transparent 65%),
+        radial-gradient(ellipse 60% 45% at 88% 15%, rgba(56, 189, 248, 0.08), transparent 60%),
+        var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 16px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; color: inherit; cursor: pointer; }
+    img { display: block; max-width: 100%; }
+    .container {
+      width: min(100% - 2.5rem, 1180px);
+      margin-inline: auto;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(7, 16, 18, 0.84);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      min-height: 60px;
+      padding-left: 196px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.05rem;
+      letter-spacing: 0.02em;
+    }
+    .brand-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 14px rgba(52, 211, 153, 0.75);
+    }
+    .brand-sub {
+      color: var(--muted);
+      font-weight: 400;
+      font-size: 0.86rem;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 1.4rem;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+    .nav-links a:hover { color: var(--accent); }
+    .nav-pdf {
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--accent-soft);
+      color: #a7f3d0 !important;
+      font-weight: 600;
+      font-size: 0.85rem;
+    }
+    .nav-pdf:hover { background: rgba(52, 211, 153, 0.24); }
+
+    /* Hero */
+    .hero {
+      padding: clamp(2.8rem, 5.5vw, 4.6rem) 0 2.2rem;
+      text-align: center;
+    }
+    .pill-row {
+      display: inline-flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 1.25rem;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      border: 1px solid var(--border);
+      background: rgba(16, 32, 36, 0.8);
+      color: #a7f3d0;
+    }
+    .pill.accent {
+      border-color: var(--border-strong);
+      background: var(--accent-soft);
+    }
+    .hero h1 {
+      margin: 0 auto;
+      max-width: 980px;
+      font-size: clamp(1.9rem, 3.8vw, 3.15rem);
+      line-height: 1.18;
+      letter-spacing: -0.025em;
+      font-weight: 760;
+    }
+    .hero h1 .hl {
+      background: linear-gradient(105deg, #34d399 0%, #5eead4 55%, #38bdf8 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .hero-zh {
+      margin: 0.9rem auto 0;
+      max-width: 780px;
+      font-size: clamp(1.02rem, 1.5vw, 1.2rem);
+      color: #cfe4df;
+      font-weight: 500;
+    }
+    .hero-desc {
+      margin: 0.75rem auto 0;
+      max-width: 760px;
+      color: var(--muted);
+      font-size: 0.98rem;
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 1.75rem;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 22px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.94rem;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--ink);
+      transition: transform .16s ease, border-color .16s ease, background .16s ease;
+    }
+    .btn:hover { transform: translateY(-1px); border-color: var(--border-strong); }
+    .btn-primary {
+      background: linear-gradient(135deg, #10b981, #059669);
+      border-color: rgba(110, 231, 183, 0.45);
+      color: #032219;
+      box-shadow: 0 10px 28px rgba(16, 185, 129, 0.28);
+    }
+    .btn-primary:hover { background: linear-gradient(135deg, #34d399, #10b981); }
+
+    /* Player Section */
+    .section { padding: clamp(2.2rem, 4.5vw, 3.8rem) 0; }
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 1.4rem;
+    }
+    .kicker {
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.35rem;
+    }
+    .section-head h2 {
+      margin: 0;
+      font-size: clamp(1.45rem, 2.5vw, 2rem);
+      letter-spacing: -0.02em;
+    }
+    .section-head p {
+      margin: 0;
+      color: var(--muted);
+      max-width: 520px;
+      font-size: 0.94rem;
+    }
+
+    .player-shell {
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      background: linear-gradient(180deg, rgba(16, 32, 36, 0.95), rgba(9, 19, 22, 0.98));
+      padding: 14px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.48);
+    }
+    .video-frame {
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #04090a;
+      aspect-ratio: 16 / 9;
+    }
+    .video-frame video {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: contain;
+    }
+    .player-status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      padding: 12px 4px 10px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+    .now-playing {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .chapter-badge {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--border-strong);
+      flex: none;
+    }
+    .now-title {
+      font-weight: 600;
+      font-size: 0.98rem;
+      color: var(--ink);
+    }
+    .now-sub {
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+    .time-readout {
+      font-family: var(--mono);
+      font-size: 0.84rem;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .chapters-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .chapter-card {
+      text-align: left;
+      padding: 0;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: rgba(10, 21, 24, 0.9);
+      transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease;
+      display: flex;
+      flex-direction: column;
+    }
+    .chapter-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(52, 211, 153, 0.45);
+    }
+    .chapter-card[aria-pressed="true"] {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent), 0 10px 26px rgba(16, 185, 129, 0.18);
+      background: rgba(16, 42, 39, 0.92);
+    }
+    .chapter-thumb {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      background: #061012;
+      overflow: hidden;
+    }
+    .chapter-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform .35s ease;
+    }
+    .chapter-card:hover .chapter-thumb img { transform: scale(1.04); }
+    .chapter-time {
+      position: absolute;
+      right: 7px;
+      bottom: 7px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      background: rgba(4, 11, 13, 0.84);
+      color: #d1fae5;
+      border: 1px solid rgba(52, 211, 153, 0.35);
+    }
+    .chapter-body {
+      padding: 10px 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .chapter-idx {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .chapter-body strong {
+      font-size: 0.9rem;
+      line-height: 1.3;
+      color: var(--ink);
+    }
+    .chapter-body span {
+      font-size: 0.77rem;
+      line-height: 1.45;
+      color: var(--muted);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* Method Modules */
+    .modules-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+    .module-card {
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: linear-gradient(160deg, rgba(16, 33, 37, 0.92), rgba(10, 20, 23, 0.96));
+      padding: 24px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      position: relative;
+      overflow: hidden;
+    }
+    .module-card::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent), var(--cyan));
+      opacity: 0.75;
+    }
+    .module-code {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .module-code strong {
+      font-family: var(--mono);
+      font-size: 1.25rem;
+      color: var(--accent);
+      letter-spacing: 0.04em;
+    }
+    .module-level {
+      font-size: 0.75rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: #bae6fd;
+      background: rgba(56, 189, 248, 0.1);
+    }
+    .module-card h3 {
+      margin: 0;
+      font-size: 1.08rem;
+      line-height: 1.35;
+    }
+    .module-en {
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-family: var(--mono);
+    }
+    .module-card p {
+      margin: 0;
+      font-size: 0.92rem;
+      color: #c7ddd8;
+      line-height: 1.7;
+    }
+    .module-formula {
+      margin-top: auto;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: #94d2c2;
+    }
+
+    /* Benchmarks & Highlights */
+    .bench-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .bench-card {
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      padding: 20px 22px;
+    }
+    .bench-card h3 {
+      margin: 0 0 6px;
+      font-size: 1.05rem;
+      color: var(--ink);
+    }
+    .bench-sub {
+      font-size: 0.84rem;
+      color: var(--accent);
+      margin: 0 0 14px;
+    }
+    .metric-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .metric-item {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(7, 16, 18, 0.65);
+      border: 1px solid var(--border);
+    }
+    .metric-item span {
+      display: block;
+      font-size: 0.74rem;
+      color: var(--muted);
+      font-family: var(--mono);
+    }
+    .metric-item strong {
+      display: block;
+      font-size: 1.18rem;
+      font-family: var(--mono);
+      color: #d1fae5;
+      margin-top: 2px;
+    }
+
+    /* Abstract & Contributions */
+    .paper-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 22px;
+      align-items: start;
+    }
+    .paper-box {
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      padding: 24px 26px;
+    }
+    .paper-box h3 {
+      margin: 0 0 12px;
+      font-size: 1.1rem;
+      color: var(--accent);
+    }
+    .paper-box p {
+      margin: 0 0 12px;
+      color: #d2e4e0;
+      font-size: 0.94rem;
+      line-height: 1.8;
+    }
+    .paper-box p.en {
+      color: var(--muted);
+      font-size: 0.88rem;
+      line-height: 1.72;
+      margin-bottom: 0;
+    }
+    .contrib-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: 12px;
+    }
+    .contrib-list li {
+      display: grid;
+      grid-template-columns: 24px 1fr;
+      gap: 10px;
+      align-items: start;
+      font-size: 0.92rem;
+      color: #d2e4e0;
+      line-height: 1.65;
+    }
+    .contrib-num {
+      display: grid;
+      place-items: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      background: var(--accent-soft);
+      border: 1px solid var(--border-strong);
+      color: var(--accent);
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+    .backbone-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      align-items: center;
+    }
+    .backbone-row span.label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-right: 4px;
+    }
+    .backbone-tag {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
+      color: #e2f1ed;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 26px 0 40px;
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    @media (max-width: 1024px) {
+      .chapters-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .modules-grid, .bench-grid, .paper-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 860px) {
+      .topbar-inner { padding-left: 0; padding-top: 50px; padding-bottom: 10px; flex-wrap: wrap; }
+      .nav-links { gap: 0.9rem; font-size: 0.84rem; }
+    }
+    @media (max-width: 720px) {
+      .chapters-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 480px) {
+      .chapters-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <a class="cvml-return-bar" href="/Showcase/" aria-label="返回 CVML 成果展厅">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M13 8H3.5M7.5 4L3.5 8l4 4"/>
+    </svg>
+    <span>返回 CVML 成果展厅</span>
+  </a>
+
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="#top">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>RAPID</span>
+        <span class="brand-sub">精准完整物体移除</span>
+      </a>
+      <nav class="nav-links" aria-label="页面导航">
+        <a href="#player">章节演示</a>
+        <a href="#method">核心机制</a>
+        <a href="#benchmarks">评测亮点</a>
+        <a href="#abstract">论文摘要</a>
+        <a class="nav-pdf" href="./RAPID.pdf" target="_blank" rel="noopener">论文 PDF ↗</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="container">
+        <div class="pill-row">
+          <span class="pill accent">Training-Free · Mask-Guided</span>
+          <span class="pill">ACHR · PEAP · ARFG</span>
+          <span class="pill">DenseErase Benchmark</span>
+        </div>
+        <h1><span class="hl">RAPID:</span> Turning Instruction-Based Image Editors into Precise and Complete Object Removers</h1>
+        <p class="hero-zh">精准选中，完整移除 —— 面向指令式图像编辑器的免训练物体与物理效果移除框架</p>
+        <p class="hero-desc">无需重新训练或改动网络结构，仅以固定指令 <code>"remove the object."</code> 配合用户掩码，即可将预训练指令式图像编辑器转化为精准、完整的物体移除模型，同步清除掩码外的蒸汽、光照、阴影与倒影，并彻底抑制密集相似场景下的物体复制。</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#player">▶ 观看五章节交互演示</a>
+          <a class="btn" href="./RAPID.pdf" target="_blank" rel="noopener">📄 阅读完整论文 PDF</a>
+          <a class="btn" href="#method">查看 ACHR / PEAP / ARFG</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="player" aria-labelledby="player-heading">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="kicker">INTERACTIVE CHAPTER DEMO</div>
+            <h2 id="player-heading">五章节效果演示与对比</h2>
+          </div>
+          <p>点击下方任意章节卡片即可跳转至对应演示片段，播放过程中自动同步高亮当前章节。</p>
+        </div>
+
+        <div class="player-shell">
+          <div class="video-frame">
+            <video id="rapid-video" controls playsinline preload="metadata" poster="./cover.jpg" aria-label="RAPID 完整效果演示视频">
+              <source src="./RAPID.mp4" type="video/mp4">
+            </video>
+          </div>
+          <div class="player-status-bar">
+            <div class="now-playing">
+              <span class="chapter-badge" id="active-badge">01</span>
+              <div>
+                <div class="now-title" id="active-title">方法对照与物理效果</div>
+                <div class="now-sub" id="active-sub">碗与蒸汽、灯源与局部照明、阴影与反射清除，对比 OmniPaint / ObjectClear</div>
+              </div>
+            </div>
+            <div class="time-readout" id="time-readout">0:00 / 1:39</div>
+          </div>
+          <div class="chapters-grid" id="chapters-grid" role="group" aria-label="演示视频章节列表"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="method" aria-labelledby="method-heading">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="kicker">ROUTING · AFFINITY PROPAGATION · IMAGE-ANCHORED DYNAMICS</div>
+            <h2 id="method-heading">三大免训练核心机制</h2>
+          </div>
+          <p>分别决定「移除哪一个实例」「纳入哪些掩码外关联物理效果」以及「如何引导目标区域轨迹避免物体复制」。</p>
+        </div>
+
+        <div class="modules-grid">
+          <article class="module-card">
+            <div class="module-code">
+              <strong>ACHR</strong>
+              <span class="module-level">注意力层 · 实例绑定</span>
+            </div>
+            <h3>非对称纯净句柄路由</h3>
+            <div class="module-en">Asymmetric Clean-Handle Routing</div>
+            <p>观察到固定指令 <code>"remove the object."</code> 存在隐式实例绑定偏置，ACHR 强化掩码内条件图像 Token 对 <code>object</code> 句柄的注意力，同时阻断句柄反向吸收视觉外观并抑制非目标区域竞争，实现高精度掩码空间对齐。</p>
+            <div class="module-formula">B_ACHR = ω_A(t) · (B_bind + B_clean + B_excl), r_A = 0.5</div>
+          </article>
+
+          <article class="module-card">
+            <div class="module-code">
+              <strong>PEAP</strong>
+              <span class="module-level">注意力层 · 效应传播</span>
+            </div>
+            <h3>物理效果亲和传播</h3>
+            <div class="module-en">Physical-Effect Affinity Propagation</div>
+            <p>提取预训练编辑器条件图像自注意力中的目标-外部区域亲和结构，经距离局部性校正与跨层一致性筛选识别掩码外的蒸汽、光照、阴影与倒影区域，并将纯净移除语义传播至这些区域，无需预定义效果类别。</p>
+            <div class="module-formula">S_PE = S_mark ∪ ⋃ C(U_η), B_PEAP on S_PE → o, r_P = 0.75</div>
+          </article>
+
+          <article class="module-card">
+            <div class="module-code">
+              <strong>ARFG</strong>
+              <span class="module-level">轨迹层 · 抑制复制</span>
+            </div>
+            <h3>锚点参考区域流引导</h3>
+            <div class="module-en">Anchor-Referenced Regional Flow Guidance</div>
+            <p>在生成早期窗口内，以输入图像锚点速度 <code>v_t^a = (x_t - x_c)/σ_t</code> 替换掩码内空提示参考流，显式将生成轨迹推离原始物体重建方向，消除密集相似物体引发的上下文复制，同时保持非目标区域零扰动。</p>
+            <div class="module-formula">v_t^ARFG = v_t^cfg + ω_R(t) · m_o ⊙ (v_t^M − v_t^cfg), γ_M = 5</div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="benchmarks" aria-labelledby="bench-heading">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="kicker">QUANTITATIVE HIGHLIGHTS &amp; DENSEERASE</div>
+            <h2 id="bench-heading">三大基准全面 SOTA 表现</h2>
+          </div>
+          <p>在 OmniPaint-Bench、RemovalBench 以及新构建的密集相似场景基准 DenseErase 上，免训练超越 13 个基线方法。</p>
+        </div>
+
+        <div class="bench-grid">
+          <article class="bench-card">
+            <h3>OmniPaint-Bench</h3>
+            <p class="bench-sub">300 组真实场景 · 全指标排名第一</p>
+            <div class="metric-list">
+              <div class="metric-item"><span>FID ↓</span><strong>41.98</strong></div>
+              <div class="metric-item"><span>LPIPS ↓</span><strong>0.1485</strong></div>
+              <div class="metric-item"><span>CMMD ↓</span><strong>0.0373</strong></div>
+              <div class="metric-item"><span>PSNR ↑ / DINO ↑</span><strong>24.19 / 0.897</strong></div>
+            </div>
+          </article>
+
+          <article class="bench-card">
+            <h3>RemovalBench</h3>
+            <p class="bench-sub">70 组物理效果评测 · LPIPS / CMMD / DINO 第一</p>
+            <div class="metric-list">
+              <div class="metric-item"><span>FID ↓</span><strong>29.86</strong></div>
+              <div class="metric-item"><span>LPIPS ↓</span><strong>0.1871</strong></div>
+              <div class="metric-item"><span>CMMD ↓</span><strong>0.0232</strong></div>
+              <div class="metric-item"><span>PSNR ↑ / DINO ↑</span><strong>25.27 / 0.945</strong></div>
+            </div>
+          </article>
+
+          <article class="bench-card">
+            <h3>DenseErase（新基准）</h3>
+            <p class="bench-sub">135 图 / 300 掩码对 · 密集相似实例全面领先</p>
+            <div class="metric-list">
+              <div class="metric-item"><span>ReMOVE ↑</span><strong>0.8764</strong></div>
+              <div class="metric-item"><span>CLIP ↑</span><strong>0.2142</strong></div>
+              <div class="metric-item"><span>Gemini-S ↑（满分 5）</span><strong>4.12</strong></div>
+              <div class="metric-item"><span>次优基线 Gemini-S</span><strong>3.26</strong></div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="abstract" aria-labelledby="abstract-heading">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="kicker">PAPER OVERVIEW</div>
+            <h2 id="abstract-heading">论文摘要与主要贡献</h2>
+          </div>
+          <a class="btn" href="./RAPID.pdf" target="_blank" rel="noopener">下载 / 阅读论文 PDF ↗</a>
+        </div>
+
+        <div class="paper-grid">
+          <div class="paper-box">
+            <h3>摘要 · Abstract</h3>
+            <p>完整物体移除要求在消除用户指定实例及其伴随物理效果的同时，合理重建被遮挡背景并保持非目标内容不变。现有专用方法通常基于掩码修复架构与特定任务训练，在训练集之外的物理效果上泛化有限，并且在邻近存在视觉相似实例时易发生「上下文物体复制」。我们提出免训练、掩码引导的物体移除框架 <strong>RAPID</strong>：基于对指令式图像编辑器的两项内部观察，利用 <strong>ACHR</strong> 将固定指令 <code>"remove the object."</code> 的移除语义精准重定向至指定掩码实例，通过 <strong>PEAP</strong> 自动将移除语义传播至掩码外的物理关联效果，并借助 <strong>ARFG</strong> 在生成轨迹层抑制物体复制。为填补密集相似场景评测空白，我们进一步构建了 <strong>DenseErase</strong> 基准；大量实验表明 RAPID 可跨不同编辑基座泛化并建立最新 SOTA 表现。</p>
+            <p class="en">Complete object removal requires eliminating a user-specified instance together with its associated effects while plausibly reconstructing the occluded background. Existing specialized methods commonly rely on mask-and-inpaint architectures and task-specific training, leading to limited generalization beyond the effect patterns covered during training and context-induced object replication when neighboring similar instances serve as reconstruction references. We present RAPID, a training-free, mask-guided object removal framework built upon Routing, Affinity Propagation, and Image-Anchored Dynamics (ACHR, PEAP, ARFG), alongside the DenseErase benchmark, achieving state-of-the-art performance across OmniPaint-Bench, RemovalBench, and DenseErase.</p>
+          </div>
+
+          <div class="paper-box">
+            <h3>核心贡献 · Contributions</h3>
+            <ul class="contrib-list">
+              <li><span class="contrib-num">1</span><span>提出免训练、掩码引导框架 RAPID，无需额外训练或修改网络架构，即可将预训练指令式图像编辑器转化为精准完整的物体移除器。</span></li>
+              <li><span class="contrib-num">2</span><span>揭示指令式编辑器内部的隐式实例绑定偏置与潜在物体-物理效果亲和结构，构建 ACHR、PEAP、ARFG 三大协同组件。</span></li>
+              <li><span class="contrib-num">3</span><span>构建密集相似实例选择性移除评测基准 DenseErase（135 张图像、300 组图像-掩码对），系统评测上下文物体复制挑战。</span></li>
+              <li><span class="contrib-num">4</span><span>在 OmniPaint-Bench、RemovalBench 与 DenseErase 上全面超越 13 个主流基线，且展现跨基座泛化能力。</span></li>
+            </ul>
+            <div class="backbone-row">
+              <span class="label">已验证编辑基座：</span>
+              <span class="backbone-tag">FLUX.2-Klein-9B</span>
+              <span class="backbone-tag">FLUX.1-Kontext</span>
+              <span class="backbone-tag">Step1X-Edit</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <span>RAPID · Precise and Complete Object Removal</span>
+      <span><a href="./RAPID.pdf" target="_blank" rel="noopener">论文 PDF</a> · <a href="#top">返回顶部</a> · <a href="/Showcase/">返回 CVML 成果展厅</a></span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const chapters = [
+        {
+          id: "ch01",
+          index: "01",
+          title: "方法对照与物理效果",
+          subtitle: "碗与蒸汽、灯源与局部照明、阴影与反射清除，对比 OmniPaint / ObjectClear",
+          start: 3.5,
+          end: 31.2,
+          label: "0:04",
+          thumb: "./thumbs/ch01.jpg"
+        },
+        {
+          id: "ch02",
+          index: "02",
+          title: "密集相似物体",
+          subtitle: "巧克力、蜡烛、甜点与青苹果等密集堆叠场景，精准消除且不发生物体复制",
+          start: 31.5,
+          end: 48.2,
+          label: "0:32",
+          thumb: "./thumbs/ch02.jpg"
+        },
+        {
+          id: "ch03",
+          index: "03",
+          title: "同图/密集切换目标",
+          subtitle: "固定指令 remove the object. 仅替换 Mask，自由切换会议室与密集巧克力中的目标",
+          start: 48.5,
+          end: 80.2,
+          label: "0:49",
+          thumb: "./thumbs/ch03.jpg"
+        },
+        {
+          id: "ch04",
+          index: "04",
+          title: "多目标同时移除",
+          subtitle: "一次框选电脑+相机、挂画+盆栽+地面物品等室内多处目标并同步移除",
+          start: 80.5,
+          end: 88.8,
+          label: "1:21",
+          thumb: "./thumbs/ch04.jpg"
+        },
+        {
+          id: "ch05",
+          index: "05",
+          title: "文字/动漫/绘画",
+          subtitle: "招牌文字、杯身文字、动漫人物与油画路灯等跨视觉风格泛化移除",
+          start: 89.2,
+          end: 99.5,
+          label: "1:29",
+          thumb: "./thumbs/ch05.jpg"
+        }
+      ];
+
+      const video = document.getElementById("rapid-video");
+      const grid = document.getElementById("chapters-grid");
+      const activeBadge = document.getElementById("active-badge");
+      const activeTitle = document.getElementById("active-title");
+      const activeSub = document.getElementById("active-sub");
+      const timeReadout = document.getElementById("time-readout");
+
+      function fmt(sec) {
+        const s = Math.max(0, Math.floor(sec || 0));
+        return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+      }
+
+      const buttons = chapters.map((ch, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "chapter-card";
+        btn.setAttribute("aria-pressed", String(idx === 0));
+        btn.innerHTML =
+          '<div class="chapter-thumb">' +
+            '<img src="' + ch.thumb + '" alt="' + ch.title + '" loading="lazy">' +
+            '<span class="chapter-time">' + ch.label + '</span>' +
+          '</div>' +
+          '<div class="chapter-body">' +
+            '<span class="chapter-idx">CHAPTER ' + ch.index + '</span>' +
+            '<strong>' + ch.title + '</strong>' +
+            '<span>' + ch.subtitle + '</span>' +
+          '</div>';
+        btn.addEventListener("click", () => {
+          const jump = () => {
+            video.currentTime = ch.start;
+            video.play().catch(() => {});
+            setActive(idx);
+          };
+          if (video.readyState >= 1) jump();
+          else {
+            video.addEventListener("loadedmetadata", jump, { once: true });
+            video.load();
+          }
+        });
+        grid.appendChild(btn);
+        return btn;
+      });
+
+      function setActive(idx) {
+        const ch = chapters[idx];
+        buttons.forEach((b, i) => b.setAttribute("aria-pressed", String(i === idx)));
+        activeBadge.textContent = ch.index;
+        activeTitle.textContent = ch.title;
+        activeSub.textContent = ch.subtitle;
+      }
+
+      function syncChapter() {
+        const t = video.currentTime || 0;
+        const dur = isFinite(video.duration) && video.duration > 0 ? video.duration : 99.27;
+        timeReadout.textContent = fmt(t) + " / " + fmt(dur);
+        let idx = 0;
+        for (let i = 0; i < chapters.length; i++) {
+          if (t >= chapters[i].start - 0.15) idx = i;
+        }
+        setActive(idx);
+      }
+
+      video.addEventListener("timeupdate", syncChapter);
+      video.addEventListener("seeked", syncChapter);
+      video.addEventListener("loadedmetadata", syncChapter);
+    })();
+  </script>
+</body>
+</html>

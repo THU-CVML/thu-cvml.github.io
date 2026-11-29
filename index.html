@@ -49,6 +49,7 @@
   <noscript>
     <link rel="stylesheet" href="/css/noscript.css">
   </noscript>
+  <link rel="stylesheet" href="/css/showcase.css">
 </head>
 
 <body itemscope itemtype="http://schema.org/WebPage" class="use-motion">
@@ -85,7 +86,7 @@
 
 
 <nav class="site-nav">
-  <ul class="main-menu menu"><li class="menu-item menu-item-overview"><a href="/Overview/" rel="section"><i class="fa fa-circle-nodes fa-fw"></i>Overview</a></li><li class="menu-item menu-item-research"><a href="/" rel="section"><i class="fa fa-medal fa-fw"></i>Research</a></li><li class="menu-item menu-item-patent"><a href="/Patent/" rel="section"><i class="fa fa-crown fa-fw"></i>Patent</a></li><li class="menu-item menu-item-project"><a href="/Project/" rel="section"><i class="fa fa-server fa-fw"></i>Project</a></li><li class="menu-item menu-item-archive"><a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>Archive</a></li>
+  <ul class="main-menu menu"><li class="menu-item menu-item-overview"><a href="/Overview/" rel="section"><i class="fa fa-circle-nodes fa-fw"></i>Overview</a></li><li class="menu-item menu-item-research"><a href="/" rel="section"><i class="fa fa-medal fa-fw"></i>Research</a></li><li class="menu-item menu-item-showcase"><a href="/Showcase/" rel="section"><i class="fa fa-flask fa-fw"></i>Showcase</a></li><li class="menu-item menu-item-patent"><a href="/Patent/" rel="section"><i class="fa fa-crown fa-fw"></i>Patent</a></li><li class="menu-item menu-item-project"><a href="/Project/" rel="section"><i class="fa fa-server fa-fw"></i>Project</a></li><li class="menu-item menu-item-archive"><a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>Archive</a></li>
       <li class="menu-item menu-item-search">
         <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>Search
         </a>
@@ -177,6 +178,109 @@
 
     <div class="main-inner index posts-expand">
 
+<section class="post-block cvml-home-banner" aria-labelledby="cvml-home-banner-heading">
+  <div class="cvml-home-banner-head">
+    <div>
+      <span class="cvml-home-banner-kicker">
+        <i class="fa-solid fa-flask" aria-hidden="true"></i>
+        <span>THU-CVML INTERACTIVE SHOWCASE</span>
+      </span>
+      <h2 id="cvml-home-banner-heading" class="cvml-home-banner-title">代表性交互成果展厅</h2>
+      <p class="cvml-home-banner-sub">覆盖超长自回归视频、统一视频风格化、RGBA 透明生成、个性化人像定制、免训练物体移除与物理视频预测</p>
+    </div>
+    <a href="/Showcase/" class="cvml-home-banner-cta">
+      <span>进入完整交互展厅</span>
+      <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+    </a>
+  </div>
+
+  <div class="cvml-home-grid">
+    <a href="/Showcase/#exhibit-sgf-plus" class="cvml-home-card">
+      <div class="cvml-home-card-media">
+        <img src="/demos/sgf-plus/cover.jpg" alt="SGF+ 超长自回归视频生成" width="320" height="180" decoding="async">
+        <span class="cvml-home-card-num">01</span>
+      </div>
+      <div class="cvml-home-card-body">
+        <div class="cvml-home-card-top">
+          <span class="cvml-home-card-title">SGF+</span>
+          <i class="fa-solid fa-chevron-right" style="font-size:10px;color:#660874;" aria-hidden="true"></i>
+        </div>
+        <span class="cvml-home-card-desc">自回归视频梯度解耦与超长外推</span>
+      </div>
+    </a>
+
+    <a href="/Showcase/#exhibit-stylepilot" class="cvml-home-card">
+      <div class="cvml-home-card-media">
+        <img src="/demos/stylepilot/cover.jpg" alt="StylePilot 统一多模态视频风格化" width="320" height="180" decoding="async">
+        <span class="cvml-home-card-num">02</span>
+      </div>
+      <div class="cvml-home-card-body">
+        <div class="cvml-home-card-top">
+          <span class="cvml-home-card-title">StylePilot</span>
+          <i class="fa-solid fa-chevron-right" style="font-size:10px;color:#660874;" aria-hidden="true"></i>
+        </div>
+        <span class="cvml-home-card-desc">单模型多模态风格化与双视频卷帘对比</span>
+      </div>
+    </a>
+
+    <a href="/Showcase/#exhibit-alpha-series" class="cvml-home-card">
+      <div class="cvml-home-card-media">
+        <img src="/demos/alpha-series/cover-video.jpg" alt="Alpha 透明生成系列 RGBA 视频与图像" width="320" height="180" decoding="async">
+        <span class="cvml-home-card-num">03</span>
+      </div>
+      <div class="cvml-home-card-body">
+        <div class="cvml-home-card-top">
+          <span class="cvml-home-card-title">Alpha 透明生成系列</span>
+          <i class="fa-solid fa-chevron-right" style="font-size:10px;color:#660874;" aria-hidden="true"></i>
+        </div>
+        <span class="cvml-home-card-desc">AlphaReward 透明视频 + OmniAlpha 透明图像</span>
+      </div>
+    </a>
+
+    <a href="/Showcase/#exhibit-crossid" class="cvml-home-card">
+      <div class="cvml-home-card-media">
+        <img src="/demos/crossid/cover.jpg" alt="CrossID 个性化人像定制" width="320" height="180" decoding="async">
+        <span class="cvml-home-card-num">04</span>
+      </div>
+      <div class="cvml-home-card-body">
+        <div class="cvml-home-card-top">
+          <span class="cvml-home-card-title">CrossID</span>
+          <i class="fa-solid fa-chevron-right" style="font-size:10px;color:#660874;" aria-hidden="true"></i>
+        </div>
+        <span class="cvml-home-card-desc">跨监督时空门控单人与多人人像定制</span>
+      </div>
+    </a>
+
+    <a href="/Showcase/#exhibit-rapid" class="cvml-home-card">
+      <div class="cvml-home-card-media">
+        <img src="/demos/rapid/cover.jpg" alt="RAPID 免训练精准物体移除" width="320" height="180" decoding="async">
+        <span class="cvml-home-card-num">05</span>
+      </div>
+      <div class="cvml-home-card-body">
+        <div class="cvml-home-card-top">
+          <span class="cvml-home-card-title">RAPID</span>
+          <i class="fa-solid fa-chevron-right" style="font-size:10px;color:#660874;" aria-hidden="true"></i>
+        </div>
+        <span class="cvml-home-card-desc">免训练精准物体及物理效应完整移除</span>
+      </div>
+    </a>
+
+    <a href="/Showcase/#exhibit-smf" class="cvml-home-card">
+      <div class="cvml-home-card-media">
+        <img src="/demos/smf/cover.jpg" alt="SMF 物理一致自回归视频预测" width="320" height="180" decoding="async">
+        <span class="cvml-home-card-num">06</span>
+      </div>
+      <div class="cvml-home-card-body">
+        <div class="cvml-home-card-top">
+          <span class="cvml-home-card-title">SMF</span>
+          <i class="fa-solid fa-chevron-right" style="font-size:10px;color:#660874;" aria-hidden="true"></i>
+        </div>
+        <span class="cvml-home-card-desc">历史表征运动监督与物理轨迹一致性</span>
+      </div>
+    </a>
+  </div>
+</section>
+
     
 
 
@@ -221,7 +325,7 @@
         <i class="far fa-calendar-check"></i>
       </span>
       <span class="post-meta-item-text">Edited on</span>
-      <time title="Modified: 2026-03-19 14:27:26" itemprop="dateModified" datetime="2026-03-19T14:27:26+08:00">2026-03-19</time>
+      <time title="Modified: 2026-11-29 00:38:58" itemprop="dateModified" datetime="2026-11-29T00:38:58+08:00">2026-11-29</time>
     </span>
 
   
@@ -472,8 +576,9 @@ https://github.com/luotc-why/ICLR26-PromptHub.</p>
 </div>
 <div class="note primary"><h2
 id="icassp2026-dart-a-dual-modality-adaptive-representation-with-divergence-training-framework-for-zs-cir"><a
-href="">ICASSP2026: DART: a Dual-modality Adaptive Representation with
-divergence Training framework for ZS-CIR</a></h2>
+href="https://thu-cvml.github.io/2024/12/11/科研快讯/">ICASSP2026: DART:
+a Dual-modality Adaptive Representation with divergence Training
+framework for ZS-CIR</a></h2>
 <h3 id="author-刘顺宁">Author: 刘顺宁</h3>
 <h3 id="abstract">Abstract</h3>
 <p>Zero-Shot Composed Image Retrieval (ZS-CIR) retrieves target images
@@ -495,8 +600,9 @@ retrieval accuracy and generalization to novel compositions.</p>
 </div>
 <div class="note primary"><h2
 id="icassp2026-fedprotoalign-federated-prototype-alignment-under-identity-inconsistency-for-gait-recognition"><a
-href="">ICASSP2026: FEDPROTOALIGN: FEDERATED PROTOTYPE ALIGNMENT UNDER
-IDENTITY INCONSISTENCY FOR GAIT RECOGNITION</a></h2>
+href="https://thu-cvml.github.io/2024/12/11/科研快讯/">ICASSP2026:
+FEDPROTOALIGN: FEDERATED PROTOTYPE ALIGNMENT UNDER IDENTITY
+INCONSISTENCY FOR GAIT RECOGNITION</a></h2>
 <h3 id="author-林郴">Author: 林郴</h3>
 <h3 id="abstract">Abstract</h3>
 <p>Gait recognition is a practical biometric technique for public safety
@@ -520,8 +626,9 @@ identity inconsistency.</p>
 </div>
 <div class="note primary"><h2
 id="icassp2026-3gem-pooling-direction-aware-and-compact-global-descriptors-for-visual-place-recognition"><a
-href="">ICASSP2026: 3GeM Pooling: Direction-Aware and Compact Global
-Descriptors for Visual Place Recognition</a></h2>
+href="https://thu-cvml.github.io/2024/12/11/科研快讯/">ICASSP2026: 3GeM
+Pooling: Direction-Aware and Compact Global Descriptors for Visual Place
+Recognition</a></h2>
 <h3 id="author-张欣瑶">Author: 张欣瑶</h3>
 <h3 id="abstract">Abstract</h3>
 <p>isual Place Recognition (VPR) is crucial for applications such as
@@ -543,8 +650,8 @@ results on multiple challenging VPR benchmarks.</p>
 </div>
 <div class="note primary"><h2
 id="icassp2026-viscortex-hierarchical-cortical-fusion-for-fmri-image-decoding"><a
-href="">ICASSP2026: VISCORTEX: HIERARCHICAL CORTICAL FUSION FOR FMRI
-IMAGE DECODING</a></h2>
+href="https://thu-cvml.github.io/2024/12/11/科研快讯/">ICASSP2026:
+VISCORTEX: HIERARCHICAL CORTICAL FUSION FOR FMRI IMAGE DECODING</a></h2>
 <h3 id="author-成果">Author: 成果</h3>
 <h3 id="abstract">Abstract</h3>
 <p>Functional magnetic resonance imaging (fMRI) enables visual decoding,
@@ -624,23 +731,6 @@ href="">AAAI2026: M3Time: LLM-Enhanced Multi-Modal, Multi-Scale, and
 Multi-Frequency Multivariate TimeSeries Forecasting</a></h2>
 <h3 id="author-贾书凝">Author: 贾书凝</h3>
 <h3 id="abstract">Abstract</h3>
-<p>Multivariate Time Series Forecasting (MTSF) aims to capture the
-dependencies among multiple variables and their temporal dynamics to
-predict future values. In recent years, Large Language Models (LLMs)
-have set a new paradigm for MTSF, incorporating external knowledge into
-the modeling process through textual prompts. However, we observe that
-current LLM-based methods fail to exploit these priors due to their
-coarse-grained representation of time series data, which hinders
-effective alignment of the two modals. To address this, we propose
-M3Time, a multi-modal, multi-scale, and multi-frequency framework for
-multivariate time series forecasting. It enhances the quality of time
-series representations and facilitates the integration of LLM semantic
-priors with fine-grained temporal features. Additionally, M3Time further
-improved training stability and model robustness with an adaptive mixed
-loss function, which dynamically balances L1 and L2 error terms.
-Experiment results on seven real-world public datasets show that M3Time
-consistently outperforms state-of-the-art methods, underscoring its
-effectiveness.</p>
 </div>
 <div class="note primary"><h2
 id="tpami-selavpr-towards-seamless-adaptation-of-foundation-models-for-efficient-place-recognition"><a

@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <title>CrossID: Cross-Supervised Spatio-Temporal Gated Fusion for Personalized Portrait Generation</title>
+  <meta name="description" content="CrossID: Cross-Supervised Spatio-Temporal Gated Fusion for Personalized Portrait Generation. NeurIPS 2026. Preserve identity, unlock expression.">
+  <meta property="og:title" content="CrossID: Cross-Supervised Spatio-Temporal Gated Fusion for Personalized Portrait Generation">
+  <meta property="og:description" content="Same identity. New possibilities. Explore personalized portrait generation with cross-supervised training and GatedFaceAdapter.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://thu-cvml.github.io/demos/crossid/">
+  <meta property="og:image" content="assets/social.jpg">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css?v=paper-figure1">
+  <script src="app.js?v=local-paper-hd1" defer></script>
+<style id="cvml-return-style">
+.cvml-return-bar {
+  position: fixed;
+  top: 12px;
+  left: 14px;
+  z-index: 99999;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 9999px;
+  background: #660874;
+  color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  box-shadow: 0 6px 20px rgba(45, 4, 52, 0.30);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  text-decoration: none !important;
+  transition: background-color .18s ease, border-color .18s ease, transform .18s ease, box-shadow .18s ease, color .18s ease;
+}
+.cvml-return-bar:hover {
+  background: #4e065a;
+  border-color: rgba(233, 213, 255, 0.65);
+  color: #ffffff !important;
+  box-shadow: 0 8px 24px rgba(78, 6, 90, 0.42);
+  transform: translateY(-1px);
+  text-decoration: none !important;
+}
+.cvml-return-bar:focus-visible {
+  outline: 2px solid #d8b4fe;
+  outline-offset: 3px;
+}
+.cvml-return-bar svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+.publication-header { padding-top: 64px !important; }
+@media (max-width: 640px) {
+  .cvml-return-bar {
+    top: 8px;
+    left: 10px;
+    padding: 6px 11px;
+    font-size: 12px;
+  }
+  .publication-header { padding-top: 56px !important; }
+}
+</style>
+</head>
+<body>
+<a class="cvml-return-bar" href="/Showcase/" aria-label="返回 CVML 成果展厅"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 8H3.5M7.5 4L3.5 8l4 4"/></svg><span>返回 CVML 成果展厅</span></a>
+<a class="skip" href="#main">Skip to content</a>
+<main id="main">
+<section class="publication-header" id="home">
+ <div class="title-container">
+  <h1><span>CrossID:</span> Cross-Supervised Spatio-Temporal Gated Fusion for Personalized Portrait Generation</h1>
+  <p class="venue">NeurIPS 2026</p>
+  <div class="publication-authors">
+   <span>Dongxu Yue<sup>1</sup></span><span>Qixin Yan<sup>2,*</sup></span><span>Shiao Yang<sup>1</sup></span><span>Xiaoqiang Zhou<sup>2</sup></span><span>Hao Liu<sup>2</sup></span><span>Zhihai He<sup>3,†</sup></span><span>Chun Yuan<sup>1,†</sup></span>
+  </div>
+  <div class="publication-affiliations"><span><sup>1</sup>Shenzhen International Graduate School, Tsinghua University</span><span><sup>2</sup>Tencent</span><span><sup>3</sup>Southern University of Science and Technology</span></div>
+  <p class="author-notes"><sup>*</sup> Project leader &nbsp; <sup>†</sup> Corresponding authors</p>
+  <div class="institution-logos"><img src="assets/tsinghua.webp" alt="Tsinghua University" width="600" height="180"></div>
+  <div class="publication-links" aria-label="Project resources">
+   <a href="https://openreview.net/forum?id=fYVQT7T0IU" target="_blank" rel="noopener noreferrer" class="resource-button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2h9l5 5v15H5z"/><path d="M14 2v6h5M8 17c4-7 3-9 2-6-1 4 2 7 5 6-3-1-6-1-8 1"/></svg><span>Paper</span></a>
+   <button type="button" class="resource-button" data-resource="Code"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="solid" d="M12 .9a11.1 11.1 0 0 0-3.5 21.63c.56.1.76-.24.76-.53v-2.1c-3.1.67-3.76-1.32-3.76-1.32-.5-1.29-1.24-1.63-1.24-1.63-1.02-.7.08-.69.08-.69 1.13.08 1.72 1.16 1.72 1.16 1 1.72 2.62 1.22 3.26.93.1-.73.4-1.22.71-1.5-2.48-.28-5.1-1.24-5.1-5.54 0-1.22.44-2.22 1.15-3-.11-.28-.5-1.42.11-2.96 0 0 .94-.3 3.06 1.14a10.6 10.6 0 0 1 5.56 0c2.12-1.44 3.05-1.14 3.05-1.14.61 1.54.23 2.68.12 2.96.72.78 1.14 1.78 1.14 3 0 4.31-2.62 5.26-5.12 5.53.4.35.76 1.03.76 2.08V22c0 .29.2.64.77.53A11.1 11.1 0 0 0 12 .9z"/></svg><span>Code</span></button>
+   <button type="button" class="resource-button" data-resource="Model"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 4 18 4 18 0V5M3 12c0 4 18 4 18 0"/></svg><span>Model</span></button>
+   <a href="#explore" class="resource-button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7 14c2 4 8 4 10 0M8 8h.01M16 8h.01" stroke-linecap="round" stroke-width="2"/></svg><span>Demos</span></a>
+  </div>
+  <p class="availability-note">Code and model weights: coming soon. Demos below show examples from the paper.</p>
+ </div>
+</section>
+<section class="teaser wrap">
+ <p class="teaser-statement">High-fidelity portrait generation with flexible control over pose, expression, and scene.</p>
+ <button class="figure-button teaser-figure" data-lightbox="assets/teaser.webp" data-caption="CrossID maintains recognizable identities while supporting pose, expression, gaze, scene and multi-person customization." aria-label="Enlarge the CrossID overview figure"><img src="assets/teaser.webp" alt="CrossID overview: baseline comparisons, single-person generation, and multi-person generation" fetchpriority="high"></button>
+ <p class="figure-caption">CrossID preserves facial identity and fine details while following diverse text prompts, for both single- and multi-person generation.</p>
+</section>
+<section class="abstract-band"><div class="abstract-content">
+ <h2>Abstract</h2>
+ <p>Personalized portrait generation aims to synthesize portraits that align with both the identity of a reference face and the semantics of a text prompt. Existing methods face a trade-off between identity fidelity and text controllability, while often losing fine-grained facial details. Self-pair training can encourage a shortcut that copies the reference appearance instead of learning identity across different views.</p>
+ <p>We introduce <strong>CrossID</strong>, a framework combining a <strong>GatedFaceAdapter</strong> with a <strong>cross-supervised training paradigm</strong>. The adapter fuses semantic identity features and spatial face details through spatio-temporal gating. Cross-supervision uses identity-preserving video frames as conditions and real photographs as targets, encouraging the model to separate identity from pose and expression.</p>
+ <p>We also construct <strong>CrossID-11M</strong>, containing 11 million annotated portraits and nearly one million paired face clips, and establish <strong>CrossID-Bench</strong> with complementary VLM-based evaluation metrics. Experiments demonstrate a favorable balance of identity fidelity, text controllability, natural integration, and image quality.</p>
+</div></section>
+<section class="section wrap" id="method">
+  <div class="section-heading"><h2>Method</h2><p>CrossID combines a dual-branch GatedFaceAdapter with a two-stage cross-supervised training strategy.</p></div>
+  <button class="figure-button architecture reveal" data-lightbox="assets/architecture.webp" data-caption="CrossID architecture: dual-branch spatio-temporal gated fusion and cross-supervised training." aria-label="Enlarge the CrossID architecture diagram"><img src="assets/architecture.webp" loading="lazy" alt="CrossID architecture showing semantic and spatial tokens, GatedFaceAdapter, time and spatial gates, and a DiT backbone"><span class="enlarge-label">Explore diagram <span aria-hidden="true">＋</span></span></button>
+  <div class="method-grid"><article class="reveal"><h3>Semantic + spatial</h3><p>ArcFace embeddings describe identity. VAE tokens preserve fine facial details. Bidirectional cross-attention lets both representations inform one another.</p></article><article class="reveal"><h3>Spatio-temporal gating</h3><p>Time gates balance the two branches throughout denoising. A spatial gate regulates the contribution of individual face tokens.</p></article><article class="reveal"><h3>Cross-supervised training</h3><p>Reconstruction pre-training builds identity fidelity. Cross-supervised LoRA training then uses I2V face frames as conditions, with real photographs as targets.</p></article></div>
+</section>
+
+<section class="section wrap explore" id="explore">
+  <div class="section-heading"><h2>Qualitative Results</h2><p>Complete qualitative comparison from the paper, using the same reference faces and text prompts across methods.</p></div>
+  <figure class="paper-qualitative-figure">
+    <button class="figure-button" data-lightbox="assets/paper/qualitative-comparison.webp?v=local-paper-hd1" data-caption="Complete qualitative comparison from the CrossID paper: PuLID-FLUX, InfiniteYou, XVerse, DreamO, WithAnyone and CrossID under the same references and prompts." aria-label="Enlarge the complete qualitative comparison from the paper">
+      <img src="assets/paper/qualitative-comparison.webp?v=local-paper-hd1" alt="Complete paper qualitative comparison, with all six methods and all five reference-and-prompt cases" loading="lazy">
+      <span class="enlarge-label">Click to enlarge <span aria-hidden="true">＋</span></span>
+    </button>
+    <figcaption class="figure-caption">PuLID-FLUX, InfiniteYou, XVerse, DreamO, WithAnyone, and CrossID. All cases and prompt captions are retained from the original figure. <a href="assets/paper/qualitative-comparison.pdf?v=local-paper-hd1" target="_blank" rel="noopener">Original figure (PDF)</a></figcaption>
+  </figure>
+  <div class="section-heading"><h3>Interactive comparison</h3><p>Select a scenario and drag the slider to compare PuLID-FLUX and CrossID.</p></div>
+  <div class="tabs edit-tabs" role="tablist" aria-label="Select editing scenario">
+    <button id="tab-light" role="tab" aria-selected="true" aria-controls="comparison-panel" data-case="light" class="active">Lighting & accessories</button>
+    <button id="tab-expression" role="tab" aria-selected="false" aria-controls="comparison-panel" data-case="expression" tabindex="-1">Clothing & expression</button>
+    <button id="tab-action" role="tab" aria-selected="false" aria-controls="comparison-panel" data-case="action" tabindex="-1">Action</button>
+    <button id="tab-pose" role="tab" aria-selected="false" aria-controls="comparison-panel" data-case="pose" tabindex="-1">Pose & scene</button>
+    <button id="tab-style" role="tab" aria-selected="false" aria-controls="comparison-panel" data-case="style" tabindex="-1">Style</button>
+  </div>
+  <div class="comparison-panel" id="comparison-panel" role="tabpanel" aria-labelledby="tab-light">
+    <div class="reference-side"><span class="small-label">IDENTITY REFERENCE</span><img id="reference-image" src="assets/paper/ref-light.webp" alt="Reference portrait for the lighting example" width="543" height="543"><div class="prompt"><span class="small-label">THE PROMPT</span><p id="prompt-text">A person reading a book, wearing wire glasses, in a bedroom at dusk with lights on.</p></div><p class="demo-note">Published examples · No live inference</p></div>
+    <div class="compare-side"><div class="compare-images" id="compare-images" style="--split:50%"><img class="compare-base" id="baseline-image" src="assets/paper/baseline-light.webp" alt="PuLID-FLUX output for the same reference and prompt" width="378" height="378"><img class="compare-ours" id="ours-image" src="assets/paper/out-light.webp" alt="CrossID output for the same reference and prompt" width="378" height="378"><div class="compare-label before-label">PuLID-FLUX</div><div class="compare-label after-label">CrossID</div><div class="split-line"><span>↔</span></div><input id="comparison-slider" type="range" min="0" max="100" value="50" aria-label="Reveal CrossID output compared with PuLID-FLUX"></div><div class="compare-caption"><span>Same reference. Same prompt.</span><span>Drag to compare</span></div></div>
+  </div>
+</section>
+
+<section class="section multi-section" id="multi"><div class="wrap multi-grid"><div class="multi-copy reveal"><h2>Multi-Identity Generation</h2><p>CrossID supports multiple reference identities in one scene. Select a pair below to explore the corresponding examples from the paper.</p><div class="pair-controls" role="group" aria-label="Choose a pair of identities"><button class="active" data-pair="ab" aria-pressed="true">A + B</button><button data-pair="bc" aria-pressed="false">B + C</button><button data-pair="cd" aria-pressed="false">C + D</button><button data-pair="ad" aria-pressed="false">A + D</button></div><p class="pair-prompt" id="pair-prompt">Two people sitting together, smiling.</p></div><div class="multi-stage"><div class="reference-pair"><figure><img id="pair-ref-one" src="assets/paper/person-a.webp" alt="Reference identity A"><figcaption id="pair-label-one">Identity A</figcaption></figure><span aria-hidden="true">+</span><figure><img id="pair-ref-two" src="assets/paper/person-b.webp" alt="Reference identity B"><figcaption id="pair-label-two">Identity B</figcaption></figure></div><img id="pair-result" class="pair-result" src="assets/paper/pair-ab.webp" alt="CrossID result combining identities A and B" loading="lazy" width="473" height="473"><span class="multi-stamp">CrossID · multi-person</span></div></div></section>
+
+<section class="section wrap dataset-section" id="dataset"><div class="section-heading"><h2>CrossID-11M Dataset</h2><p>A large-scale portrait dataset with detailed annotations and identity-preserving video pairs.</p></div><div class="stats-line reveal"><div><strong>11M</strong><span>Annotated portrait images</span></div><div><strong>0.9M</strong><span>Identity-preserving I2V clips</span></div><div><strong>100 <small>×</small> 20</strong><span>Identities × prompts in CrossID-Bench</span></div></div><button class="figure-button reveal" data-lightbox="assets/dataset-pipeline.webp" data-caption="CrossID-11M: collection and filtering, face and caption annotation, and identity-preserving cross-pair construction." aria-label="Enlarge the CrossID-11M data pipeline"><img src="assets/dataset-pipeline.webp" alt="Full CrossID-11M dataset construction pipeline" loading="lazy"><span class="enlarge-label">Explore pipeline <span aria-hidden="true">＋</span></span></button><div class="dataset-note"><p><strong>Real photos remain the targets.</strong> Generated clips provide varied face conditions, helping separate identity from pose, expression and lighting.</p><span class="release-label">Public dataset release planned</span></div></section>
+
+<section class="section wrap" id="results"><div class="section-heading"><h2>Quantitative Results</h2><p>Evaluation on CrossID-Bench and Unsplash-50 against nine baseline methods.</p></div><div class="results-toolbar"><div class="tabs benchmark-tabs" role="tablist" aria-label="Choose evaluation benchmark"><button id="bench-crossid" class="active" data-benchmark="crossid" role="tab" aria-selected="true" aria-controls="benchmark-panel">CrossID-Bench</button><button id="bench-unsplash" data-benchmark="unsplash" role="tab" aria-selected="false" aria-controls="benchmark-panel" tabindex="-1">Unsplash-50</button></div><span>Higher is better · click a metric to sort</span></div><div id="benchmark-panel" role="tabpanel" aria-labelledby="bench-crossid"><div class="table-scroll"><table><caption class="sr-only">Quantitative comparison of ten portrait generation methods</caption><thead><tr><th scope="col">Method</th><th scope="col" aria-sort="descending"><button data-sort="0">Face Sim <span aria-hidden="true">↓</span></button></th><th scope="col"><button data-sort="1">CLIP-T</button></th><th scope="col"><button data-sort="2">NI</button></th><th scope="col"><button data-sort="3">SC</button></th><th scope="col"><button data-sort="4">IQ</button></th></tr></thead><tbody id="results-body"></tbody></table></div></div><div class="table-note"><span><b>Bold</b> = best &nbsp; · &nbsp; <u>Underlined</u> = second best</span><span>NI: Natural Integration · SC: Semantic Correctness · IQ: Image Quality (1–5)</span></div><p class="result-takeaway">CrossID leads Face Sim, CLIP-T, SC and IQ on both benchmarks, with the second-highest NI score. These complementary metrics assess identity, text alignment, natural integration and image quality together.</p></section>
+
+<section class="section wrap extensions"><div class="section-heading"><h2>Community Models and Fast Generation</h2><p>The same GatedFaceAdapter can be used with community-finetuned LoRAs and a four-step distilled backbone.</p></div><div class="extension-gallery"><figure><img src="assets/lora-reference.webp" alt="Original reference face for style customization" loading="lazy"><figcaption>Reference identity</figcaption></figure><figure><img src="assets/lora-trek.webp" alt="CrossID with a Star Trek Vulcan Race LoRA" loading="lazy"><figcaption>CrossID + community LoRA<span>Star Trek Vulcan Race</span></figcaption></figure><figure><img src="assets/lora-pencil.webp" alt="CrossID with a hyperdetailed colored pencil LoRA" loading="lazy"><figcaption>CrossID + community LoRA<span>Hyperdetailed Colored Pencil</span></figcaption></figure><figure><img src="assets/fast-guitar.webp" alt="Four-step CrossID-Fast result of a person playing guitar" loading="lazy"><figcaption>CrossID-Fast<span>4-step generation</span></figcaption></figure></div></section>
+
+<section class="section wrap bibtex" id="resources"><div class="citation"><div class="citation-title"><h2>BibTeX</h2><button id="copy-citation" class="copy-button">Copy BibTeX</button></div><pre id="citation-text">@inproceedings{yue2026crossid,
+  title={CrossID: Cross-Supervised Spatio-Temporal Gated Fusion
+         for Personalized Portrait Generation},
+  author={Yue, Dongxu and Yan, Qixin and Yang, Shiao and
+          Zhou, Xiaoqiang and Liu, Hao and He, Zhihai and Yuan, Chun},
+  booktitle={Advances in Neural Information Processing Systems},
+  year={2026}
+}</pre><p id="copy-status" class="sr-only" aria-live="polite"></p></div></section>
+</main>
+<footer class="footer wrap"><p>CrossID · NeurIPS 2026</p><p><a href="assets/CrossID-Poster.pdf" target="_blank" rel="noopener">View poster</a><span> · </span><a href="#home">Back to top</a></p></footer>
+<dialog id="lightbox" aria-label="Expanded research diagram"><button class="lightbox-close" aria-label="Close diagram">×</button><img id="lightbox-image" alt=""><p id="lightbox-caption"></p></dialog>
+<dialog id="resource-dialog" aria-labelledby="resource-title"><button class="resource-close" aria-label="Close resource information">×</button><h2 id="resource-title">Code</h2><p id="resource-description"></p><p>In the meantime, the paper and poster describe the method and experiments.</p><a class="resource-button" href="https://openreview.net/forum?id=fYVQT7T0IU" target="_blank" rel="noopener noreferrer">Read the paper</a></dialog>
+</body></html>

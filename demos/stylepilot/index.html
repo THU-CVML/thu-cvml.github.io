@@ -1,0 +1,70 @@
+<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="StylePilot: unified video stylization from text, a style image, or a stylized first frame. Explore real model outputs, multi-style fusion and long-video stylization."><meta name="theme-color" content="#0b0c12"><title>StylePilot: Unified Video Stylization with a Large-Scale Paired Dataset</title><link rel="icon" href="assets/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css"><style id="cvml-return-style">
+.cvml-return-bar {
+  position: fixed;
+  top: 12px;
+  left: 14px;
+  z-index: 99999;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 9999px;
+  background: #660874;
+  color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  box-shadow: 0 6px 20px rgba(45, 4, 52, 0.34);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  text-decoration: none !important;
+  transition: background-color .18s ease, border-color .18s ease, transform .18s ease, box-shadow .18s ease, color .18s ease;
+}
+.cvml-return-bar:hover {
+  background: #4e065a;
+  border-color: rgba(233, 213, 255, 0.65);
+  color: #ffffff !important;
+  box-shadow: 0 8px 24px rgba(78, 6, 90, 0.44);
+  transform: translateY(-1px);
+  text-decoration: none !important;
+}
+.cvml-return-bar:focus-visible {
+  outline: 2px solid #d8b4fe;
+  outline-offset: 3px;
+}
+.cvml-return-bar svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+@media (max-width: 640px) {
+  .cvml-return-bar {
+    top: 8px;
+    left: 10px;
+    padding: 6px 11px;
+    font-size: 12px;
+  }
+}
+
+header { padding-left: max(206px, 14rem) !important; }
+@media (max-width: 1024px) { header { padding-top: 54px !important; padding-left: 24px !important; padding-right: 24px !important; } }
+@media (max-width: 640px) { header { padding-top: 48px !important; padding-left: 16px !important; padding-right: 16px !important; } }
+</style>
+</head><body>
+<a class="cvml-return-bar" href="/Showcase/" aria-label="返回 CVML 成果展厅"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 8H3.5M7.5 4L3.5 8l4 4"/></svg><span>返回 CVML 成果展厅</span></a>
+<a class="skip" href="#playground">Skip to video explorer</a>
+<header><a class="brand" href="#top"><img src="assets/mark.svg" alt="" width="29" height="29">StylePilot</a><nav aria-label="Main navigation"><a href="#playground">Explore</a><a href="#gallery">Gallery</a><a href="#method">Method</a><a href="#dataset">Dataset</a><a href="#extensions">Beyond the frame</a></nav><span class="preview-tag">Research preview</span></header>
+<main id="top"><section class="hero"><div class="orbit orbit-a"></div><div class="orbit orbit-b"></div><p class="eyebrow">ONE MODEL · THREE WAYS TO CREATE</p><a class="affiliation" href="https://www.tsinghua.edu.cn/" target="_blank" rel="noopener noreferrer"><img src="assets/tsinghua-emblem.png" alt="Tsinghua University emblem" width="70" height="70"><span>Tsinghua University</span></a><h1 class="paper-title"><span class="paper-brand">StylePilot:</span> Unified Video Stylization<br class="desktop-break"> with a Large-Scale Paired Dataset</h1><p class="hero-copy">Guide a video with words, an image, or a stylized first frame.<br>Let texture, color, and imagination take it somewhere new.</p><div class="hero-modes"><span>Text</span><i></i><span>Style image</span><i></i><span>First frame</span></div>
+<div class="hero-stage" id="playground"><div class="stage-top"><span class="mini-label">THE STYLE EXPLORER</span><span id="mode-badge">Style-image guidance</span></div><div class="compare" id="compare" style="--split:42%"><video id="source-video" autoplay muted playsinline loop preload="metadata" aria-label="Original source video"></video><div class="result-layer" id="result-layer"><video id="result-video" autoplay muted playsinline loop preload="metadata" aria-label="StylePilot stylized video"></video></div><span class="media-label source-label">Source video</span><span class="media-label output-label" id="style-name">Painterly swirls</span><div class="split-line"><span>◀ &nbsp; ▶</span></div><input id="compare-slider" type="range" min="0" max="100" value="42" aria-label="Compare source and stylized video"></div><div class="stage-controls"><button class="round-control" id="toggle-play" aria-label="Play synchronized videos"><svg viewBox="0 0 24 24"><path d="m9 6 9 6-9 6Z"/></svg></button><span id="play-label">Play comparison</span><span class="drag-hint">Drag to compare</span><button id="reference-button" class="reference-button" hidden>View style reference</button></div><div class="style-switcher" id="style-switcher" aria-label="Choose a showcase result"></div><p class="media-note">Real model outputs. This interactive explorer plays precomputed results.</p></div></section>
+<section class="intro section" id="overview"><div class="section-kicker">THE IDEA</div><div class="intro-grid"><h2>Edit the appearance.<br><span>Carry it through time.</span></h2><div><p>Video stylization should feel like art direction. StylePilot brings text, visual references, and aligned first-frame guidance into one video diffusion model.</p><p>Our edit-and-propagate formulation connects stylized image editing with temporal propagation. A jointly generated style-frame anchor helps establish appearance, while the model learns to carry it across the sequence.</p></div></div><div class="stats"><div><strong>3</strong><span>Guidance modes</span></div><div><strong>58</strong><span>Dataset style categories</span></div><div><strong>120k</strong><span>Paired training videos, approximately</span></div></div></section>
+<section class="section gallery-section" id="gallery"><div class="section-head"><div><div class="section-kicker">A CHANGE OF PERSPECTIVE</div><h2>A different world,<br>in every frame.</h2></div><p>From reflective gold to a hand-drawn line.<br>Select a result to explore it in motion.</p></div><div class="filter-tabs" role="group" aria-label="Filter gallery by guidance"><button class="active" data-filter="all">All results</button><button data-filter="text">Text</button><button data-filter="style_image">Style image</button><button data-filter="first_frame">First frame</button></div><div id="gallery-grid" class="gallery-grid"></div></section>
+<section class="section method" id="method"><div class="section-head"><div><div class="section-kicker">UNDER THE HOOD</div><h2>Different references.<br><span>Shared creative capacity.</span></h2></div><p>StylePilot: Unified Video Stylization<br>with a Large-Scale Paired Dataset</p></div><figure class="paper-figure"><button class="figure-expand" data-figure="assets/paper/method-pipeline.png" data-title="StylePilot Method" aria-label="Enlarge the StylePilot method diagram"><img src="assets/paper/method-pipeline.png" alt="StylePilot method: source and style conditions enter a frozen I2V diffusion transformer with low-rank experts, a jointly generated style-frame anchor, style representation alignment, and gated teacher guidance." loading="lazy"><span>Click to enlarge</span></button><figcaption>The StylePilot architecture: unified guidance, joint denoising, and training-time alignment and distillation.</figcaption><a href="assets/paper/method-pipeline.pdf" target="_blank" rel="noopener">Open vector PDF</a></figure><div class="method-notes"><article><h3>Adapt to the guidance</h3><p>Condition-dependent low-rank experts balance shared knowledge with the different information provided by each reference mode.</p></article><article><h3>Learn the appearance</h3><p>A jointly denoised style-frame anchor and style representation alignment support image-level stylization under weaker guidance.</p></article><article><h3>Transfer what works</h3><p>Gated cross-condition distillation transfers knowledge from a first-frame-conditioned teacher to text and image guidance.</p></article></div><details class="abstract"><summary>Read the research overview <span>+</span></summary><p>StylePilot is a unified framework for video stylization, supported by StylePilot-120k: approximately 120,000 source–stylized video pairs covering 58 style categories. Each example links a source video, a stylized video, a stylized first frame, an external style reference, and style text. The model combines condition-dependent low-rank experts, jointly generated style-frame anchors, style representation alignment, and gated cross-condition distillation. Together, these components support video stylization from three different kinds of guidance.</p></details></section>
+<section class="section extensions" id="extensions"><div class="section-kicker">BEYOND A SINGLE STYLE</div><div class="section-head"><h2>What happens<br>when styles meet?</h2><p>Combine a text style with the visual character<br>of a reference image. Explore their intersection.</p></div><div class="fusion-shell"><div class="fusion-visual"><video id="fusion-video" autoplay muted playsinline loop controls preload="metadata" aria-label="Multi-style fusion result"></video></div><div class="fusion-panel"><span class="mini-label">STYLE MIX</span><h3 id="fusion-title">Two styles.<br>One sequence.</h3><div class="fusion-recipe"><div><span>TEXT STYLE</span><strong id="fusion-text"></strong></div><span class="plus">+</span><div><span>IMAGE STYLE</span><strong id="fusion-image"></strong></div></div><img id="fusion-reference" alt="Style image used for fusion" loading="lazy"><p>Both conditions guide this actual generated result.</p><div class="fusion-picker" id="fusion-picker" aria-label="Choose a fusion example"></div></div></div></section>
+<section class="section long-section" id="long-video"><div class="section-head"><div><div class="section-kicker">KEEP THE STORY MOVING</div><h2>Style that goes<br>the distance.</h2></div><p>Longer sequences, processed in connected windows.<br>The previous output frame guides the next segment.</p></div><div id="long-grid" class="long-grid"></div></section>
+<section class="section dataset-section" id="dataset"><div class="section-head"><div><div class="section-kicker">BUILT ON ALIGNED DATA</div><h2>StylePilot-120k</h2></div><p>From source screening to synthesis and curation.<br>A shared data foundation for all three guidance modes.</p></div><div class="tuple"><span>Source video</span><span>Stylized video</span><span>First frame</span><span>Style image</span><span>Style text</span></div><figure class="paper-figure"><button class="figure-expand" data-figure="assets/paper/data-pipeline.png" data-title="StylePilot-120k Data Pipeline" aria-label="Enlarge the StylePilot data construction pipeline"><img src="assets/paper/data-pipeline.png" alt="Data construction pipeline: source screening and style clustering, first-frame image editing, VACE and H3 video synthesis, VLM quality curation, and style reference retrieval." loading="lazy"><span>Click to enlarge</span></button><figcaption>Construction of StylePilot-120k: approximately 120,000 aligned video pairs spanning 58 styles.</figcaption><a href="assets/paper/data-pipeline.pdf" target="_blank" rel="noopener">Open vector PDF</a></figure></section><section class="section closing"><div class="section-kicker">A RESEARCH PREVIEW</div><h2>A new look.<br>The same story in motion.</h2><p>Explore the visual results above. Paper, code, and dataset release details will be added when available.</p><a class="button" href="#playground">Back to the explorer</a><details><summary>Scope and limitations</summary><p>Examples are selected research outputs, not a guarantee of performance on every input. Fine details and small objects can change or lose structure. A broad text style can also admit multiple interpretations; a style image or an aligned first frame can provide more specific visual guidance. The showcase includes verified 10,000-update results and new 16,000-update outputs. Results are compressed for web playback.</p></details></section>
+</main><footer><a class="brand" href="#top"><img src="assets/mark.svg" width="24" height="24" alt="">StylePilot</a><p>Unified Video Stylization with a Large-Scale Paired Dataset</p><span>Project preview · Selected model results</span></footer>
+<dialog id="reference-dialog"><button class="dialog-close" aria-label="Close reference">×</button><span class="section-kicker">VISUAL GUIDANCE</span><h2 id="reference-title">Style reference</h2><img id="reference-full" alt="The visual reference supplied to StylePilot"><p>This image is the model's visual condition, not an additional output.</p></dialog><dialog id="figure-dialog"><button class="dialog-close" aria-label="Close diagram">×</button><h2 id="figure-title">Diagram</h2><img id="figure-full" alt="Enlarged paper diagram"></dialog><div class="toast" role="status" id="toast"></div><script src="app.js" defer></script></body></html>

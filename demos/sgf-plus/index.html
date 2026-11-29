@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="SGF+: Decoupling Gradient Flows for Autoregressive Video Generation. Watch the overview video, gradient-conflict method analysis, and long-horizon quantitative results."><title>Self Gradient Forcing Plus</title><link rel="stylesheet" href="style.css"><link rel="icon" href="favicon.png" type="image/png">
+<style id="cvml-return-style">
+.cvml-return-bar {
+  position: fixed;
+  top: 12px;
+  left: 14px;
+  z-index: 99999;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 9999px;
+  background: #660874;
+  color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  box-shadow: 0 6px 20px rgba(45, 4, 52, 0.30);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  text-decoration: none !important;
+  transition: background-color .18s ease, border-color .18s ease, transform .18s ease, box-shadow .18s ease, color .18s ease;
+}
+.cvml-return-bar:hover {
+  background: #4e065a;
+  border-color: rgba(233, 213, 255, 0.65);
+  color: #ffffff !important;
+  box-shadow: 0 8px 24px rgba(78, 6, 90, 0.42);
+  transform: translateY(-1px);
+  text-decoration: none !important;
+}
+.cvml-return-bar:focus-visible {
+  outline: 2px solid #d8b4fe;
+  outline-offset: 3px;
+}
+.cvml-return-bar svg { width: 14px; height: 14px; flex: none; }
+.nav { padding-left: max(206px, 13.5rem) !important; }
+@media (max-width: 960px) {
+  .nav { padding-top: 52px !important; padding-left: 16px !important; padding-right: 16px !important; }
+}
+@media (max-width: 640px) {
+  .cvml-return-bar { top: 8px; left: 10px; padding: 6px 11px; font-size: 12px; }
+}
+</style>
+</head>
+<body>
+<a class="cvml-return-bar" href="/Showcase/" aria-label="返回 CVML 成果展厅"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 8H3.5M7.5 4L3.5 8l4 4"/></svg><span>返回 CVML 成果展厅</span></a>
+<header class="nav"><a class="wordmark nav-wordmark" href="#">Self Gradient Forcing <span>Plus</span></a><nav aria-label="Main navigation"><a href="#abstract">Abstract</a><a href="#method">Method</a><a href="#results">Results</a><a href="#citation">Citation</a><a class="nav-paper" href="https://arxiv.org/abs/2610.10429" target="_blank" rel="noopener noreferrer">Paper</a></nav></header>
+<main>
+<section class="hero">
+<h1 class="project-title"><span class="project-name">Self Gradient Forcing Plus</span><span class="paper-subtitle">Decoupling Gradient Flows for Autoregressive Video Generation</span></h1>
+<div class="authors"><a href="https://zihan-su.github.io/" target="_blank" rel="noopener noreferrer">Zihan Su</a><sup>1,2*</sup> <span class="author-first-row"><a href="https://zhuang2002.github.io/" target="_blank" rel="noopener noreferrer">Junhao Zhuang</a><sup>2*†</sup></span> <span class="author-first-row">Yaowei Li<sup>2</sup></span> <span class="author-first-row">Siwen Lu<sup>1</sup></span> <span class="author-first-row">Haoran Li<sup>2</sup></span> <span class="author-first-row">Lingen Li<sup>3</sup></span> <span class="author-first-row">Haoyu Wu<sup>2</sup></span><br><span>Weiyang Jin<sup>2</sup></span> <span>Songchun Zhang<sup>2</sup></span> <span>Haoyang Huang<sup>2</sup></span> <span>Chun Yuan<sup>1†</sup></span> <span>Zeyue Xue<sup>2</sup></span> <span>Nan Duan<sup>2</sup></span></div>
+<p class="affiliations"><span><sup>1</sup>Tsinghua University</span><span><sup>2</sup>Joy Future Academy, JD</span><span><sup>3</sup>The Chinese University of Hong Kong</span></p>
+<p class="contribution">* Equal contribution &nbsp; † Corresponding authors</p>
+<div class="hero-actions resource-links"><a class="button resource-button" href="https://arxiv.org/abs/2610.10429" target="_blank" rel="noopener noreferrer" aria-label="Paper"><span class="resource-emoji" aria-hidden="true">📄</span>Paper</a><span class="resource-item"><a class="button resource-button" href="https://github.com/Zihan-Su/Self_Gradient_Forcing_Plus" target="_blank" rel="noopener noreferrer" aria-label="Code"><svg class="resource-icon" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.2c-3.3.7-4-1.4-4-1.4-.5-1.4-1.3-1.8-1.3-1.8-1.1-.8.1-.8.1-.8 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.4-5.5-6A4.7 4.7 0 0 1 5.6 8c-.1-.3-.5-1.6.1-3.3 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.6 1.7.2 3 .1 3.3a4.7 4.7 0 0 1 1.2 3.3c0 4.6-2.8 5.7-5.5 6 .4.4.8 1.1.8 2.2v3.6c0 .3.2.7.8.6A12 12 0 0 0 12 .3Z"/></svg>Code</a></span><span class="resource-item"><a class="button resource-button" href="https://huggingface.co/ZihanSu/Self_Gradient_Forcing_Plus" target="_blank" rel="noopener noreferrer" aria-label="Model"><span class="resource-emoji" aria-hidden="true">🤗</span>Model</a></span><span class="resource-item"><a class="button resource-button" href="https://zihan-su.github.io/blog/sgf-plus/index.html" target="_blank" rel="noopener noreferrer" aria-label="Blog"><span class="resource-emoji" aria-hidden="true">📝</span>Blog</a></span></div>
+<p class="tldr" style="padding-bottom: 1lh;">SGF+ separates context-writing and denoising parameters to resolve conflicting gradient updates, improving autoregressive video generation and enabling rollouts of up to 24 hours from only 5s training windows.</p>
+</section>
+<section id="overview" class="paper-section overview" aria-label="Video overview"><video controls playsinline preload="metadata" poster="assets/images/overview-v5-poster.jpg" aria-label="SGF+ video overview"><source src="assets/videos/overview-v5.mp4" type="video/mp4"></video></section>
+<section id="abstract" class="abstract paper-section"><h2>Abstract</h2><figure class="paper-figure teaser-figure"><a href="assets/images/teaser.pdf" target="_blank" rel="noopener"><img src="assets/images/teaser.webp" alt="SGF+ paper teaser: long-horizon comparisons of SF, SGF and SGF+, and sampled frames from continuous 24-hour SGF+ generation"></a></figure><div id="abstract-text"><p>Autoregressive video models must both denoise current frames and write context for future predictions. <a class="reference-link" href="https://zhuang2002.github.io/SelfGradientForcing/" target="_blank" rel="noopener noreferrer">Self Gradient Forcing</a> (SGF) restores context-writing gradients, but these gradients conflict with denoising updates on shared parameters.</p><p>Self Gradient Forcing Plus (SGF+) assigns independent parameters to the two roles and trains them jointly with the original objective. It improves visual quality and long-horizon consistency in both framewise and chunkwise generation, supporting continuous generation for up to 24 hours from only 5s training rollouts.</p></div></section>
+<section id="method" class="method paper-section"><h2>Method</h2>
+<p class="section-copy">Autoregressive video generation has two roles: writing context for future predictions and denoising the current frames. SF blocks context-writing gradients; SGF restores them on shared parameters. SGF+ assigns independent parameter sets to the two roles, separating their gradient updates while training both jointly with the original objective.</p>
+<figure class="paper-figure"><a href="assets/images/lineage.pdf" target="_blank" rel="noopener"><img src="assets/images/lineage.svg" alt="Method lineage: SF blocks context gradients, SGF restores context gradients, and SGF+ separates context-writing and denoising parameters" loading="lazy"></a><figcaption><strong>Method lineage for autoregressive video generation.</strong> Restoring context gradients reveals competing optimization demands. SGF+ separates the parameters responsible for context writing and denoising.</figcaption></figure>
+<p class="section-copy">Context writing and denoising exhibit distinct gradient distributions in both Attention and FFN. Across 128 prompts and four denoising timesteps, all 512 paired cosine similarities are negative in each module family. These conflicting updates partially cancel on shared weights, motivating SGF+’s role-specific parameters.</p>
+<figure class="paper-figure"><a href="assets/images/gradient-conflict.pdf" target="_blank" rel="noopener"><img src="assets/images/gradient-conflict.webp" alt="Gradient conflict in SGF: distributions, mean gradient directions, and paired cosine similarities across timesteps for Attention and FFN" loading="lazy"></a><figcaption><strong>Conflicting role gradients.</strong> Left: angular-distance t-SNE distributions. Middle: mean gradient directions. Right: paired cosine similarities across denoising timesteps.</figcaption></figure>
+<details class="layer-gradients"><summary><span class="layer-show">View layer-wise gradient distributions</span><span class="layer-hide">Hide layer-wise gradient distributions</span><span class="layer-toggle" aria-hidden="true">+</span></summary><div class="layer-figures">
+<figure class="paper-figure"><a href="assets/images/per_layer_attention_tsne.pdf" target="_blank" rel="noopener"><img src="assets/images/per_layer_attention_tsne.webp" alt="Layer-wise gradient distributions across Attention blocks, from the paper" loading="lazy"></a><figcaption><strong>Attention.</strong> Context-writing and denoising gradient distributions across layers. Click the figure to open the vector PDF.</figcaption></figure>
+<figure class="paper-figure"><a href="assets/images/per_layer_ffn_tsne.pdf" target="_blank" rel="noopener"><img src="assets/images/per_layer_ffn_tsne.webp" alt="Layer-wise gradient distributions across FFN blocks, from the paper" loading="lazy"></a><figcaption><strong>FFN.</strong> Block 29 has zero context-writing gradients, so its angular distances are undefined and no t-SNE is shown. Click the figure to open the vector PDF.</figcaption></figure>
+</div></details>
+<p class="section-copy">The two-pass training procedure first records a no-gradient autoregressive rollout. A second pass reconstructs the forward computation from detached context and noisy target latents, allowing future-generation losses to supervise context writing through differentiable KV states. SGF+ routes context-writing and denoising gradients to their respective parameter sets.</p>
+<figure class="paper-figure"><a href="assets/images/method.pdf" target="_blank" rel="noopener"><img src="assets/images/method.svg" alt="Two-pass SGF and SGF+ training pipeline with independent context-writing and denoising parameters" loading="lazy"></a><figcaption><strong>Training pipeline.</strong> SGF accumulates both gradient paths on shared parameters. SGF+ uses separate context-writing and denoising parameters, with the same training objective and short rollout horizon.</figcaption></figure></section>
+<section id="results" class="results"><div class="section-heading"><div><p class="eyebrow">QUANTITATIVE RESULTS</p><h2>Long-horizon generation.</h2></div><label class="result-label">Evaluation setting<select id="result-setting"><option value="0">60s · Chunkwise</option><option value="1">60s · Framewise</option><option value="2" selected>240s · Chunkwise</option><option value="3">240s · Framewise</option></select></label></div><div class="table-scroll"><table><caption class="sr-only">Long-horizon metrics reported in the paper</caption><thead><tr><th scope="col">Method</th><th scope="col">Subject</th><th scope="col">Background</th><th scope="col">Flickering</th><th scope="col">Motion</th><th scope="col">Dynamics</th><th scope="col">Aesthetics</th><th scope="col">Imaging</th></tr></thead><tbody id="results-body"></tbody></table></div><p class="caption">All scores are multiplied by 100, higher is better. Bold indicates the highest score in each column. 60s: VBench-Long prompts. 240s: MovieGen-128 prompts.</p>
+<p class="caption">Scene jumps and deformation can inflate Dynamic Degree, while SGF+ exhibits less error accumulation and greater scene stability.</p></section>
+<section id="citation" class="citation paper-section"><div class="section-heading"><h2>Citation</h2><div class="citation-actions"><button id="copy-citation" class="button" type="button">Copy BibTeX</button><a href="assets/sgfplus.bib?v=20261012-citation" download class="button">Download .bib</a></div></div><pre><code id="bibtex">@article{su2026sgf+,
+  title={SGF+: Decoupling Gradient Flows for Autoregressive Video Generation},
+  author={Su, Zihan and Zhuang, Junhao and Li, Yaowei and Lu, Siwen and Li, Haoran and Li, Lingen and Wu, Haoyu and Jin, Weiyang and Zhang, Songchun and Huang, Haoyang and others},
+  journal={arXiv preprint arXiv:2610.10429},
+  year={2026}
+}</code></pre><p id="citation-status" role="status" aria-live="polite"></p></section>
+</main><footer><a class="wordmark" href="#">SGF<span>+</span></a><p>Self Gradient Forcing Plus<br>Decoupling Gradient Flows for Autoregressive Video Generation</p><a href="https://arxiv.org/abs/2610.10429" target="_blank" rel="noopener noreferrer">Paper</a></footer><script src="data.js"></script><script src="app.js"></script></body></html>

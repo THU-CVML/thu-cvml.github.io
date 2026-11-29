@@ -1,0 +1,852 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080d18">
+<meta name="description" content="Source Motion Forcing (SMF) — 直接监督写入 KV 缓存的干净历史表征，以零推理开销加速收敛并提升自回归视频的物理轨迹一致性。">
+<title>Source Motion Forcing (SMF) — 物理一致自回归视频预测</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23080d18'/%3E%3Ccircle cx='11' cy='16' r='4.5' fill='none' stroke='%2360a5fa' stroke-width='2.2'/%3E%3Cpath d='M16 16h8m-3-3 3 3-3 3' fill='none' stroke='%232dd4bf' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style id="cvml-return-style">
+.cvml-return-bar {
+  position: fixed;
+  top: 12px;
+  left: 14px;
+  z-index: 99999;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 9999px;
+  background: #660874;
+  color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  box-shadow: 0 6px 20px rgba(45, 4, 52, 0.36);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  text-decoration: none !important;
+  transition: background-color .18s ease, border-color .18s ease, transform .18s ease, box-shadow .18s ease, color .18s ease;
+}
+.cvml-return-bar:hover {
+  background: #4e065a;
+  border-color: rgba(233, 213, 255, 0.65);
+  color: #ffffff !important;
+  box-shadow: 0 8px 24px rgba(78, 6, 90, 0.46);
+  transform: translateY(-1px);
+  text-decoration: none !important;
+}
+.cvml-return-bar:focus-visible {
+  outline: 2px solid #d8b4fe;
+  outline-offset: 3px;
+}
+.cvml-return-bar svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+@media (max-width: 640px) {
+  .cvml-return-bar {
+    top: 8px;
+    left: 10px;
+    padding: 6px 11px;
+    font-size: 12px;
+  }
+}
+</style>
+<style>
+  :root {
+    --bg: #080d18;
+    --bg-elev: #0f172a;
+    --bg-card: #131e33;
+    --border: rgba(148, 163, 184, 0.16);
+    --border-accent: rgba(45, 212, 191, 0.45);
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --subtle: #64748b;
+    --accent: #2dd4bf;
+    --accent-2: #60a5fa;
+    --accent-soft: rgba(45, 212, 191, 0.12);
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+  body {
+    margin: 0;
+    background: radial-gradient(1200px 600px at 20% -10%, rgba(56, 189, 248, 0.12), transparent 60%),
+                radial-gradient(900px 500px at 85% 0%, rgba(45, 212, 191, 0.10), transparent 55%),
+                var(--bg);
+    color: var(--text);
+    font: 15px/1.68 -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  /* Top Navigation */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    background: rgba(8, 13, 24, 0.82);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar-inner {
+    max-width: 1180px;
+    margin: 0 auto;
+    min-height: 58px;
+    padding: 12px 24px 12px 204px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .brand { font-weight: 700; font-size: 15px; letter-spacing: 0.2px; color: var(--text); }
+  .brand span { color: var(--accent); }
+  .nav-links { display: flex; gap: 22px; font-size: 13.5px; }
+  .nav-links a { color: var(--muted); font-weight: 500; }
+  .nav-links a:hover { color: var(--text); text-decoration: none; }
+
+  .container { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+
+  /* Hero */
+  .hero { padding: 56px 0 36px; text-align: center; }
+  .badges { display: inline-flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-bottom: 16px; }
+  .badge {
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: rgba(19, 30, 51, 0.85);
+    color: var(--muted);
+  }
+  .badge.accent {
+    color: var(--accent);
+    border-color: var(--border-accent);
+    background: var(--accent-soft);
+  }
+  h1 {
+    margin: 0 0 12px;
+    font-size: clamp(28px, 4.2vw, 44px);
+    line-height: 1.18;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    background: linear-gradient(120deg, #f8fafc 20%, #7dd3fc 60%, #2dd4bf 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .subtitle {
+    margin: 0 auto 14px;
+    max-width: 780px;
+    font-size: 17px;
+    color: #cbd5e1;
+    font-weight: 500;
+  }
+  .hero-desc {
+    margin: 0 auto 28px;
+    max-width: 760px;
+    font-size: 14.5px;
+    color: var(--muted);
+  }
+
+  /* KPI Grid */
+  .kpis {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin: 0 auto 24px;
+    max-width: 960px;
+  }
+  .kpi {
+    background: linear-gradient(180deg, rgba(19, 30, 51, 0.92), rgba(15, 23, 42, 0.85));
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    text-align: left;
+  }
+  .kpi .num {
+    font-size: 26px;
+    font-weight: 800;
+    color: var(--accent);
+    line-height: 1.2;
+    margin-bottom: 4px;
+  }
+  .kpi .label { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 2px; }
+  .kpi .hint { font-size: 12.5px; color: var(--muted); }
+
+  /* Sections */
+  section { padding: 44px 0; border-top: 1px solid var(--border); }
+  .sec-head { margin-bottom: 24px; }
+  .sec-kicker {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 6px;
+  }
+  h2 { margin: 0 0 8px; font-size: 24px; font-weight: 700; color: #f8fafc; }
+  .sec-sub { margin: 0; color: var(--muted); font-size: 14.5px; max-width: 820px; }
+
+  /* Demo Workbench */
+  .tabs { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; }
+  .tab-btn {
+    padding: 8px 16px;
+    border-radius: 10px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font: inherit;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .tab-btn:hover { border-color: var(--border-accent); color: var(--text); }
+  .tab-btn.active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .workbench {
+    display: grid;
+    grid-template-columns: 310px 1fr;
+    gap: 20px;
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px;
+  }
+  .scene-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 560px;
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+  .scene-card {
+    text-align: left;
+    padding: 11px 13px;
+    border-radius: 10px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font: inherit;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .scene-card:hover { border-color: rgba(148, 163, 184, 0.35); }
+  .scene-card.active {
+    background: rgba(20, 83, 75, 0.38);
+    border-color: var(--accent);
+  }
+  .scene-card .st { display: block; font-size: 13.5px; font-weight: 600; color: #f8fafc; }
+  .scene-card .sm { display: block; font-size: 12px; color: var(--muted); margin-top: 3px; }
+  .stage { min-width: 0; }
+  .stage h3 { margin: 0 0 6px; font-size: 17px; color: #f8fafc; }
+  .stage-desc { margin: 0 0 12px; font-size: 13.5px; color: #cbd5e1; }
+  .video-wrap {
+    position: relative;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    background: #000;
+  }
+  video { width: 100%; display: block; max-height: 460px; object-fit: contain; background: #000; }
+  .controls {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+    margin: 12px 0;
+  }
+  .ctrl-btn, .ctrl-select {
+    font: inherit;
+    font-size: 13px;
+    padding: 6px 12px;
+    border-radius: 8px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    color: var(--text);
+    cursor: pointer;
+  }
+  .ctrl-btn:hover, .ctrl-select:hover { border-color: var(--border-accent); }
+  .clock {
+    margin-left: auto;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--accent);
+    background: var(--accent-soft);
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+  .note { font-size: 12.5px; color: var(--muted); margin: 10px 0 0; }
+
+  /* Tables */
+  .table-wrap, #scene-metrics {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    max-width: 100%;
+    border-radius: 12px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+    background: var(--bg-card);
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  th, td {
+    padding: 9px 13px;
+    text-align: right;
+    border-bottom: 1px solid var(--border);
+  }
+  th:first-child, td:first-child { text-align: left; }
+  th { color: var(--muted); font-weight: 600; background: rgba(15, 23, 42, 0.85); }
+  tr:last-child td { border-bottom: none; }
+  tr.highlight td { color: var(--accent); font-weight: 700; background: rgba(45, 212, 191, 0.06); }
+
+  /* Method Cards & Figures */
+  .highlights {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .hl-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+  }
+  .hl-num { font-size: 12px; font-weight: 800; color: var(--accent); letter-spacing: 0.08em; margin-bottom: 6px; }
+  .hl-card h3 { margin: 0 0 8px; font-size: 15.5px; color: #f8fafc; }
+  .hl-card p { margin: 0; font-size: 13.5px; color: var(--muted); }
+
+  .figure-box {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 18px;
+  }
+  .figure-canvas {
+    background: #ffffff;
+    border-radius: 10px;
+    padding: 12px;
+    display: flex;
+    justify-content: center;
+  }
+  .figure-canvas img { max-width: 100%; height: auto; display: block; }
+  .figure-cap { margin: 12px 2px 0; font-size: 13.5px; color: var(--muted); }
+  .figure-cap strong { color: var(--text); }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; }
+  .two-col > div { min-width: 0; }
+
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 28px 0 44px;
+    color: var(--subtle);
+    font-size: 12.5px;
+    text-align: center;
+  }
+
+  @media (max-width: 920px) {
+    .kpis, .highlights, .two-col, .workbench { grid-template-columns: 1fr; }
+    .scene-list { max-height: 220px; }
+    .nav-links { display: none; }
+    .clock { margin-left: 0; }
+  }
+  @media (max-width: 780px) {
+    .topbar-inner { padding: 50px 16px 10px 16px; min-height: auto; }
+    .container { padding: 0 16px; }
+  }
+</style>
+</head>
+<body>
+
+<a class="cvml-return-bar" href="/Showcase/" aria-label="返回 CVML 成果展厅"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 8H3.5M7.5 4L3.5 8l4 4"/></svg><span>返回 CVML 成果展厅</span></a>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">SMF · <span>Source Motion Forcing</span></div>
+    <nav class="nav-links" aria-label="页面导航">
+      <a href="#demo">效果展示</a>
+      <a href="#method">方法简介</a>
+      <a href="#results">定量结果</a>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+  <!-- Hero -->
+  <div class="hero">
+    <div class="badges">
+      <span class="badge accent">Research Preview</span>
+      <span class="badge">自回归视频预测</span>
+      <span class="badge">KV 缓存历史表征监督</span>
+      <span class="badge">零推理开销</span>
+    </div>
+    <h1>Source Motion Forcing (SMF)</h1>
+    <p class="subtitle">基于历史源表征运动监督的轨迹一致自回归视频生成</p>
+    <p class="hero-desc">
+      块因果自回归视频扩散模型仅在加噪未来端计算流匹配去噪损失，导致写入 KV 缓存的干净历史表征缺乏直接运动监督。
+      SMF 在干净历史流的中间层挂载轻量辅助位移头，直接预测物体进入下一时间块的二维位移，并在推理时完全移除——以零推理开销显著加速轨迹学习并降低多步滚动漂移。
+    </p>
+    <div class="kpis">
+      <div class="kpi">
+        <div class="num">50ep → 70ep</div>
+        <div class="label">收敛效率大幅加速</div>
+        <div class="hint">抛物线任务 50 轮追平 70 轮纯 FM 误差</div>
+      </div>
+      <div class="kpi">
+        <div class="num">-25.3% ADE</div>
+        <div class="label">轨迹定位精度提升</div>
+        <div class="hint">5 轮测试成功率由 37.99% 提升至 48.32%</div>
+      </div>
+      <div class="kpi">
+        <div class="num">0 推理开销</div>
+        <div class="label">原生 KV 缓存不变</div>
+        <div class="hint">辅助头仅训练期启用，兼容 VGGT-Ω 弱监督</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Interactive Video Demo -->
+  <section id="demo">
+    <div class="sec-head">
+      <div class="sec-kicker">Interactive Showcase</div>
+      <h2>效果对比实验台</h2>
+      <p class="sec-sub">
+        所有视频均使用相同的观测历史帧与相同采样噪声生成，同屏对比真实参考（GT）、纯流匹配基线（FM）与本方法（SMF）。建议使用 0.5× 慢放或逐帧步进观察碰撞与轨迹细节。
+      </p>
+    </div>
+
+    <div class="tabs" id="tabs">
+      <button class="tab-btn active" data-group="ImpactZone">3D 台球主视角滚动 (5)</button>
+      <button class="tab-btn" data-group="MultiParabolic">多视角与抛物线加速 (4)</button>
+      <button class="tab-btn" data-group="Cache">KV 缓存机理干预 (3)</button>
+    </div>
+
+    <div class="workbench">
+      <aside class="scene-list" id="scene-list"></aside>
+      <div class="stage">
+        <h3 id="stage-title"></h3>
+        <p class="stage-desc" id="stage-desc"></p>
+        <div class="video-wrap">
+          <video id="player" width="1152" height="446" controls loop autoplay muted playsinline preload="metadata"></video>
+        </div>
+        <div class="controls">
+          <button class="ctrl-btn" id="btn-play">播放 / 暂停</button>
+          <button class="ctrl-btn" id="btn-prev-frame">−1 帧</button>
+          <button class="ctrl-btn" id="btn-next-frame">+1 帧</button>
+          <label style="font-size:13px;color:var(--muted);">倍速
+            <select class="ctrl-select" id="sel-speed">
+              <option value="0.25">0.25×</option>
+              <option value="0.5">0.5×</option>
+              <option value="1" selected>1×</option>
+              <option value="2">2×</option>
+            </select>
+          </label>
+          <span class="clock" id="clock"></span>
+        </div>
+        <div id="scene-metrics"></div>
+        <p class="note" id="stage-note"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Method -->
+  <section id="method">
+    <div class="sec-head">
+      <div class="sec-kicker">Method Overview</div>
+      <h2>简单方法介绍</h2>
+      <p class="sec-sub">
+        核心思路：把运动监督直接放到“写入 KV 缓存的干净历史源特征”上，而不是等梯度穿过脆弱的跨块注意力再反向传回。
+      </p>
+    </div>
+
+    <div class="highlights">
+      <div class="hl-card">
+        <div class="hl-num">STEP 01 · 问题诊断</div>
+        <h3>空间信用分配缺口</h3>
+        <p>标准分块教师强制流匹配（FM）只在加噪未来目标位置计算损失；写入 KV 缓存的干净历史特征只能经跨块注意力获取受权重 A_ji 缩放的间接梯度，一旦未来查询未对准运动物体，梯度便显著衰减。</p>
+      </div>
+      <div class="hl-card">
+        <div class="hl-num">STEP 02 · 源端直接监督</div>
+        <h3>中间层历史表征位移回归</h3>
+        <p>在 Wan2.1 干净历史流中间层（L20，位于下游多层 KV 投影之前）提取物体所在空间 patch 特征，用轻量 MLP 直接回归该物体到下一时间块 4×4 子帧对的归一化二维位移，并配径向容差 Huber 损失与冲突掩码。</p>
+      </div>
+      <div class="hl-card">
+        <div class="hl-num">STEP 03 · 零开销与通用性</div>
+        <h3>部署移除 & 弱监督兼容</h3>
+        <p>训练完成后直接丢弃辅助预测头，推理流程与原生 KV 缓存完全一致、零额外开销。训练目标既可用仿真器轨迹，也可用现成视觉对应模型（VGGT-Ω）替代，摆脱对精确真值的依赖。</p>
+      </div>
+    </div>
+
+    <div class="figure-box">
+      <div class="figure-canvas">
+        <img src="assets/images/spatial_credit.png" width="2200" height="723" loading="lazy" decoding="async" alt="两种梯度路径对比：传统 FM 间接路径 vs SMF 直接源端监督">
+      </div>
+      <p class="figure-cap">
+        <strong>图 1 · 梯度路径对比：</strong>传统流匹配（左）仅监督未来目标块，梯度通过跨块注意力间接回传并按注意力权重缩放；SMF（右）在干净历史源位置施加直接位移监督，让写入 KV 缓存的表征显式编码未来运动。
+      </p>
+    </div>
+
+    <div class="figure-box">
+      <div class="figure-canvas">
+        <img src="assets/images/method_overview_compact.png" width="2200" height="912" loading="lazy" decoding="async" alt="SMF 训练架构与 4x4 子帧偏移监督示意图">
+      </div>
+      <p class="figure-cap">
+        <strong>图 2 · SMF 训练架构总览：</strong>(a) 干净历史流与加噪目标流共享 DiT 权重，训练期从 L20 提取历史特征计算位移损失，推理期丢弃辅助头；(b) 源端直接梯度与跨块间接梯度对比；(c) 针对 3D VAE 每块 4 帧压缩设计的 4×4 子帧对位移预测与冲突掩码机制。
+      </p>
+    </div>
+
+    <div class="two-col">
+      <div class="figure-box" style="margin-bottom:0;">
+        <div class="figure-canvas">
+          <img src="assets/images/wan5211_mechanism.png" width="1050" height="569" loading="lazy" decoding="async" alt="Wan2.1 历史 KV 缓存机理干预实验">
+        </div>
+        <p class="figure-cap">
+          <strong>机理验证（Wan2.1）：</strong>线性插值入射球的历史 Value 缓存可单调控制被撞球位移；分层重置表明中间层 L11–20 承载最强的运动控制信息，直接指导了 L20 监督位置的选择。
+        </p>
+      </div>
+      <div class="figure-box" style="margin-bottom:0;">
+        <div class="figure-canvas">
+          <img src="assets/images/parabolic_qualitative_compact.png" width="1440" height="920" loading="lazy" decoding="async" alt="抛物线加速任务关键帧与轨迹对比">
+        </div>
+        <p class="figure-cap">
+          <strong>抛物线关键帧与完整轨迹（5 轮）：</strong>经过顶点 t=4 后，FM 生成的红/蓝圆盘错误上弯，而 SMF 准确沿重力加速度方向向下运动并贴合真值曲线。
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Quantitative Results -->
+  <section id="results">
+    <div class="sec-head">
+      <div class="sec-kicker">Quantitative Results</div>
+      <h2>定量实验结果</h2>
+      <p class="sec-sub">
+        基于预训练 Wan2.1-1.3B 块因果自回归模型，在抛物线恒定加速基准与 NVIDIA PhysicalAI 3D 台球多块滚动基准上系统对比纯 FM、几何注意力蒸馏（GAD）、目标加权 FM、VideoREPA 与目标端位移监督。
+      </p>
+    </div>
+
+    <div class="figure-box">
+      <div class="figure-canvas">
+        <img src="assets/images/learning_curves_unified.png" width="2200" height="601" loading="lazy" decoding="async" alt="抛物线与 3D 台球收敛及基线对比曲线">
+      </div>
+      <p class="figure-cap">
+        <strong>图 3 · 收敛速度与基线对比：</strong>(a) 抛物线验证集上，SMF 在第 50 轮即可追平并超过纯 FM 第 70 轮的精度；(b) 5 轮测试集上，SMF 明显领先所有对比基线；(c–d) 3D 台球单视角训练过程中，SMF 持续降低 Latent MSE 与表面点 ADE。
+      </p>
+    </div>
+
+    <div class="two-col">
+      <div>
+        <h3 style="margin:0 0 10px;font-size:15.5px;">抛物线运动测试集（N = 256，5 轮 EMA）</h3>
+        <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>方法</th><th>8px 成功率 ↑</th><th>ADE (px) ↓</th><th>Latent MSE ↓</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Flow Matching (FM)</td><td>37.99%</td><td>16.99</td><td>0.08807</td></tr>
+            <tr><td>GAD（同轨迹标签）</td><td>38.07%</td><td>16.75</td><td>0.08656</td></tr>
+            <tr><td>Target-Weighted FM (10×)</td><td>37.40%</td><td>17.30</td><td>0.09505</td></tr>
+            <tr><td>VideoREPA (TRD)</td><td>38.34%</td><td>17.07</td><td>0.08821</td></tr>
+            <tr><td>Destination Disp.（未来端同头）</td><td>39.39%</td><td>15.99</td><td>0.08444</td></tr>
+            <tr class="highlight"><td>SMF (Ours, L20)</td><td>48.32%</td><td>12.69</td><td>0.06622</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="note">注：三随机种子均值下，5 轮测试成功率由 37.47% 提升至 48.27%，ADE 由 17.26 px 降至 12.47 px；训练至 70 轮时 SMF 仍保持领先（80.11% vs. 77.77%）。</p>
+      </div>
+
+      <div>
+        <h3 style="margin:0 0 10px;font-size:15.5px;">3D 台球多块滚动（ImpactZone 256 场景）</h3>
+        <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>训练阶段 / 方法</th><th>FDE (px) ↓</th><th>ADE (px) ↓</th><th>漏检率 ↓</th><th>Latent MSE ↓</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>标准 2k 步 · FM</td><td>31.92</td><td>21.01</td><td>19.63%</td><td>0.05021</td></tr>
+            <tr><td>标准 2k 步 · GAD</td><td>33.27</td><td>21.46</td><td>19.90%</td><td>0.05096</td></tr>
+            <tr class="highlight"><td>标准 2k 步 · SMF (GT)</td><td>29.99</td><td>20.33</td><td>18.85%</td><td>0.04922</td></tr>
+            <tr><td>扩展 6k 步 · FM</td><td>29.35</td><td>19.09</td><td>17.67%</td><td>0.04656</td></tr>
+            <tr class="highlight"><td>扩展 6k 步 · SMF (VGGT-Ω)</td><td>27.41</td><td>18.28</td><td>17.31%</td><td>0.04566</td></tr>
+            <tr class="highlight"><td>扩展 6k 步 · SMF (GT)</td><td>27.72</td><td>18.13</td><td>16.62%</td><td>0.04533</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="note">注：在 6k 步多视角扩展训练中，仅用现成视觉对应模型 VGGT-Ω 替代仿真真值轨迹即可带来显著 FDE/ADE 与 Latent MSE 改善。</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="container">
+    Source Motion Forcing (SMF) · Research Preview · 3D 台球评测视频源自公开合成物理基准 NVIDIA PhysicalAI
+  </div>
+</footer>
+
+<script>
+const SCENES = [
+  {
+    id: '8600_2k',
+    group: 'ImpactZone',
+    kind: 'billiards',
+    title: '场景 8600 · 主视角 ImpactZone（2k 步）',
+    badge: 'ADE 24.61→11.33 px · FDE 64.12→6.72 px',
+    desc: '在终帧 t=20 时，左上角浅色球在 GT 与 SMF 中清晰保留在画面内，而在纯 FM 基线中提前飞出画面丢失。',
+    video: 'assets/videos/billiards_2k_8600_ImpactZone.mp4',
+    fps: 6, frames: 21, obsLast: 8,
+    fm: { ade: 24.61, fde: 64.12, vis: 75.7, mse: 0.0448, lpips: 0.0910 },
+    smf: { ade: 11.33, fde: 6.72, vis: 94.2, mse: 0.0309, lpips: 0.0624 }
+  },
+  {
+    id: '5853_6k',
+    group: 'ImpactZone',
+    kind: 'billiards',
+    title: '场景 5853 · 主视角 ImpactZone（6k 步）',
+    badge: 'ADE 18.93→9.80 px · FDE 34.20→14.89 px',
+    desc: '碰撞后黄色球向左高速移动：至 t=20 时 GT 与 SMF 已抵达画面左边缘，而 FM 中黄球运动明显偏慢滞留画面内部。',
+    video: 'assets/videos/billiards_6k_5853_ImpactZone.mp4',
+    fps: 6, frames: 21, obsLast: 8,
+    fm: { ade: 18.93, fde: 34.20, vis: 94.8, mse: 0.0490, lpips: 0.0991 },
+    smf: { ade: 9.80, fde: 14.89, vis: 96.8, mse: 0.0356, lpips: 0.0711 }
+  },
+  {
+    id: '7229_6k',
+    group: 'ImpactZone',
+    kind: 'billiards',
+    title: '场景 7229 · 主视角 ImpactZone（6k 步）',
+    badge: 'ADE 15.67→8.71 px · FDE 41.39→11.57 px',
+    desc: 't=12 至 t=20 期间，白球与右侧小灰球在 GT 与 SMF 中保持稳定间距；FM 中白球向左上漂移导致间距显著拉大。',
+    video: 'assets/videos/billiards_6k_7229_ImpactZone.mp4',
+    fps: 6, frames: 21, obsLast: 8,
+    fm: { ade: 15.67, fde: 41.39, vis: 99.5, mse: 0.0549, lpips: 0.1426 },
+    smf: { ade: 8.71, fde: 11.57, vis: 99.6, mse: 0.0303, lpips: 0.0831 }
+  },
+  {
+    id: '7922_6k',
+    group: 'ImpactZone',
+    kind: 'billiards',
+    title: '场景 7922 · 主视角 ImpactZone（6k 步）',
+    badge: 'ADE 23.12→14.99 px · FDE 46.33→24.84 px',
+    desc: '浅色斑点球自右侧驶入，终帧时在 GT 与 SMF 中已越过白色大球下方，而在 FM 中仍停滞在大球右下方附近。',
+    video: 'assets/videos/billiards_6k_7922_ImpactZone.mp4',
+    fps: 6, frames: 21, obsLast: 8,
+    fm: { ade: 23.12, fde: 46.33, vis: 99.7, mse: 0.0419, lpips: 0.1017 },
+    smf: { ade: 14.99, fde: 24.84, vis: 100.0, mse: 0.0350, lpips: 0.0924 }
+  },
+  {
+    id: '7074_6k',
+    group: 'ImpactZone',
+    kind: 'billiards',
+    title: '场景 7074 · 主视角 ImpactZone（6k 步）',
+    badge: 'ADE 13.95→9.98 px · FDE 21.93→12.32 px',
+    desc: '多球撞击后，SMF 生成的黑球与透明玻璃球分离间距更吻合真实物理轨迹，且可见度召回更高。',
+    video: 'assets/videos/billiards_6k_7074_ImpactZone.mp4',
+    fps: 6, frames: 21, obsLast: 8,
+    fm: { ade: 13.95, fde: 21.93, vis: 90.5, mse: 0.0360, lpips: 0.0873 },
+    smf: { ade: 9.98, fde: 12.32, vis: 94.6, mse: 0.0308, lpips: 0.0821 }
+  },
+  {
+    id: 'parabolic_5ep',
+    group: 'MultiParabolic',
+    kind: 'parabolic',
+    title: '抛物线恒定加速下落（5 轮 EMA）',
+    badge: 'ADE 30.69→10.07 px · 成功率 25%→50%',
+    desc: '三颗彩色圆盘做向下恒定加速抛物线运动。经过顶点 t=4 后，FM 中红/蓝圆盘错误继续上飘，SMF 准确转向下落。',
+    video: 'assets/videos/parabolic_5ep_downward.mp4',
+    fps: 4, frames: 9, obsLast: 4,
+    fm: { ade: 30.69, succ: 25.0, mse: 0.1617 },
+    smf: { ade: 10.07, succ: 50.0, mse: 0.0710 }
+  },
+  {
+    id: '7619_topdown',
+    group: 'MultiParabolic',
+    kind: 'billiards',
+    title: '场景 7619 · 俯视角 TopDown（6k 步）',
+    badge: 'ADE 11.69→5.21 px · FDE 21.12→8.98 px',
+    desc: '从 t=8 起追踪左侧蓝球：终帧时两颗蓝球在 FM 中过度分离，SMF 的相对位置与 GT 高度吻合。',
+    video: 'assets/videos/billiards_6k_7619_TopDown.mp4',
+    fps: 6, frames: 21, obsLast: 8,
+    fm: { ade: 11.69, fde: 21.12, vis: 98.8, mse: 0.0101, lpips: 0.0446 },
+    smf: { ade: 5.21, fde: 8.98, vis: 99.3, mse: 0.0061, lpips: 0.0323 }
+  },
+  {
+    id: '2790_behindcue',
+    group: 'MultiParabolic',
+    kind: 'billiards',
+    title: '场景 2790 · 球杆后视角 BehindCue（6k 步）',
+    badge: 'ADE 16.36→6.72 px · FDE 24.88→10.45 px',
+    desc: '关注终帧黄球左侧位置：小蓝球在 GT 与 SMF 中清晰可见，在 FM 中完全缺失。',
+    video: 'assets/videos/billiards_6k_2790_BehindCue.mp4',
+    fps: 6, frames: 21, obsLast: 8,
+    fm: { ade: 16.36, fde: 24.88, vis: 96.2, mse: 0.0162, lpips: 0.0370 },
+    smf: { ade: 6.72, fde: 10.45, vis: 98.5, mse: 0.0132, lpips: 0.0334 }
+  },
+  {
+    id: '2158_behindcue',
+    group: 'MultiParabolic',
+    kind: 'billiards',
+    title: '场景 2158 · 球杆后视角 BehindCue（6k 步）',
+    badge: 'ADE 10.16→4.93 px · FDE 14.31→5.35 px',
+    desc: '碰撞后棕球与透明玻璃球的左右空间顺序在 FM 中出现反转，SMF 正确保持物理次序。',
+    video: 'assets/videos/billiards_6k_2158_BehindCue.mp4',
+    fps: 6, frames: 21, obsLast: 8,
+    fm: { ade: 10.16, fde: 14.31, vis: 98.0, mse: 0.0134, lpips: 0.0719 },
+    smf: { ade: 4.93, fde: 5.35, vis: 100.0, mse: 0.0098, lpips: 0.0640 }
+  },
+  {
+    id: 'cache_6558',
+    group: 'Cache',
+    kind: 'intervention',
+    title: '场景 6558 · 历史 KV 缓存分层干预',
+    badge: '重置 L11–20 位移 29.6 → <0.1 px',
+    desc: '固定入射球 Key 缓存为运动态，上排为参考/静态 Value/运动 Value；下排依次将 L1–10、L11–20、L21–30 的 Value 重置为静态。重置中间层 L11–20 直接使碰撞运动消失。',
+    video: 'assets/videos/cache_intervention_6558.mp4',
+    fps: 6, frames: 21, obsLast: 8,
+    d4: [0.01, 29.6, 21.7, 0.04, 23.4]
+  },
+  {
+    id: 'cache_4732',
+    group: 'Cache',
+    kind: 'intervention',
+    title: '场景 4732 · 历史 KV 缓存分层干预',
+    badge: '重置 L11–20 位移 59.4 → 27.7 px',
+    desc: '同样仅重置中间层 L11–20 对被撞球第 4 未来帧（t=12）位移衰减最大，而重置深层 L21–30 几乎不影响碰撞传递。',
+    video: 'assets/videos/cache_intervention_4732.mp4',
+    fps: 6, frames: 21, obsLast: 8,
+    d4: [3.4, 59.4, 40.5, 27.7, 54.7]
+  },
+  {
+    id: 'cache_7786',
+    group: 'Cache',
+    kind: 'intervention',
+    title: '场景 7786 · 历史 KV 缓存分层干预',
+    badge: '重置 L11–20 位移 46.4 → 10.1 px',
+    desc: '中间层 L11–20 的历史 Value 缓存承担核心运动信息传输，是我们在 L20 施加源端位移监督的直接机理依据。',
+    video: 'assets/videos/cache_intervention_7786.mp4',
+    fps: 6, frames: 21, obsLast: 8,
+    d4: [0.2, 46.4, 31.8, 10.1, 44.1]
+  }
+];
+
+let currentGroup = 'ImpactZone';
+let currentScene = SCENES[0];
+const $ = id => document.getElementById(id);
+
+function renderList() {
+  const items = SCENES.filter(s => s.group === currentGroup);
+  const list = $('scene-list');
+  list.innerHTML = '';
+  items.forEach(item => {
+    const btn = document.createElement('button');
+    btn.className = 'scene-card' + (item.id === currentScene.id ? ' active' : '');
+    btn.innerHTML = `<span class="st">${item.title}</span><span class="sm">${item.badge}</span>`;
+    btn.onclick = () => selectScene(item);
+    list.appendChild(btn);
+  });
+}
+
+function selectScene(item) {
+  currentScene = item;
+  $('stage-title').textContent = item.title;
+  $('stage-desc').textContent = item.desc;
+  const v = $('player');
+  v.width = item.kind === 'intervention' ? 720 : 1152;
+  v.height = item.kind === 'intervention' ? 544 : 446;
+  v.src = item.video;
+  v.playbackRate = parseFloat($('sel-speed').value);
+  v.play().catch(() => {});
+
+  if (item.kind === 'billiards') {
+    $('scene-metrics').innerHTML = `
+      <table>
+        <thead><tr><th>方法</th><th>ADE (px) ↓</th><th>FDE (px) ↓</th><th>可见度召回 ↑</th><th>Latent MSE ↓</th><th>LPIPS ↓</th></tr></thead>
+        <tbody>
+          <tr><td>Flow Matching (FM)</td><td>${item.fm.ade.toFixed(2)}</td><td>${item.fm.fde.toFixed(2)}</td><td>${item.fm.vis.toFixed(1)}%</td><td>${item.fm.mse.toFixed(4)}</td><td>${item.fm.lpips.toFixed(4)}</td></tr>
+          <tr class="highlight"><td>SMF (Ours)</td><td>${item.smf.ade.toFixed(2)}</td><td>${item.smf.fde.toFixed(2)}</td><td>${item.smf.vis.toFixed(1)}%</td><td>${item.smf.mse.toFixed(4)}</td><td>${item.smf.lpips.toFixed(4)}</td></tr>
+        </tbody>
+      </table>`;
+    $('stage-note').textContent = '说明：t=0..8 为观测历史帧，t=9..20 为自回归生成未来帧；ADE/FDE 为 TAPNext++ 表面点像素误差。上方为代表性定性展示，全量 256 场景统计见页面底部定量表。';
+  } else if (item.kind === 'parabolic') {
+    $('scene-metrics').innerHTML = `
+      <table>
+        <thead><tr><th>方法（5 轮 EMA）</th><th>ADE (px) ↓</th><th>8 px 成功率 ↑</th><th>Latent MSE ↓</th></tr></thead>
+        <tbody>
+          <tr><td>Flow Matching (FM)</td><td>${item.fm.ade.toFixed(2)}</td><td>${item.fm.succ.toFixed(1)}%</td><td>${item.fm.mse.toFixed(4)}</td></tr>
+          <tr class="highlight"><td>SMF (Ours)</td><td>${item.smf.ade.toFixed(2)}</td><td>${item.smf.succ.toFixed(1)}%</td><td>${item.smf.mse.toFixed(4)}</td></tr>
+        </tbody>
+      </table>`;
+    $('stage-note').textContent = '说明：t=0..4 为观测历史帧，t=5..8 为模型预测的 4 帧未来画面。';
+  } else {
+    const cols = ['Static V', 'Moving V', '重置 L1–10', '重置 L11–20', '重置 L21–30'];
+    $('scene-metrics').innerHTML = `
+      <table>
+        <thead><tr><th>t = 12 被撞球位移 (px)</th>${cols.map(c => `<th>${c}</th>`).join('')}</tr></thead>
+        <tbody>
+          <tr class="highlight"><td>实测位移</td>${item.d4.map(x => `<td>${x < 0.1 ? '&lt;0.1' : x.toFixed(1)}</td>`).join('')}</tr>
+        </tbody>
+      </table>`;
+    $('stage-note').textContent = '说明：五组干预共享相同运动态历史 Key 与生成噪声，仅修改入射球的历史 Value 缓存层段；数值越小表示碰撞运动越被抑制。';
+  }
+  updateClock();
+  renderList();
+}
+
+function getFrameIdx() {
+  return Math.min(currentScene.frames - 1, Math.floor($('player').currentTime * currentScene.fps));
+}
+
+function updateClock() {
+  const idx = getFrameIdx();
+  const phase = idx <= currentScene.obsLast ? '观测历史' : `自回归生成 (+${idx - currentScene.obsLast})`;
+  $('clock').textContent = `帧 t = ${idx} / ${currentScene.frames - 1} · ${phase}`;
+}
+
+function stepFrame(delta) {
+  const v = $('player');
+  if (v.readyState < v.HAVE_METADATA) return;
+  v.pause();
+  const next = Math.max(0, Math.min(currentScene.frames - 1, getFrameIdx() + delta));
+  v.currentTime = (next + 0.5) / currentScene.fps;
+  updateClock();
+}
+
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentGroup = btn.dataset.group;
+    const first = SCENES.find(s => s.group === currentGroup);
+    if (first) selectScene(first);
+  };
+});
+
+$('btn-play').onclick = () => { const v = $('player'); v.paused ? v.play() : v.pause(); };
+$('btn-prev-frame').onclick = () => stepFrame(-1);
+$('btn-next-frame').onclick = () => stepFrame(1);
+$('sel-speed').onchange = () => { $('player').playbackRate = parseFloat($('sel-speed').value); };
+$('player').ontimeupdate = updateClock;
+
+selectScene(SCENES[0]);
+</script>
+</body>
+</html>

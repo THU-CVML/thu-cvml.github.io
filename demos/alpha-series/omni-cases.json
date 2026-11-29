@@ -1,0 +1,479 @@
+{
+  "model": "OmniAlpha RL LoRA + AlphaVAE",
+  "base": "Qwen-Image-Edit-2509",
+  "repository": "https://github.com/Longin-Yu/OmniAlpha",
+  "tasks": [
+    {
+      "id": "t2i",
+      "label": "文生 RGBA",
+      "summary": "从描述生成带独立透明通道的图像。"
+    },
+    {
+      "id": "automatting",
+      "label": "自动抠图",
+      "summary": "给定一张原图，自动分离前景与背景。"
+    },
+    {
+      "id": "refmatting",
+      "label": "指代抠图",
+      "summary": "按文字指定的对象提取前景，同一画面可选择不同目标。"
+    },
+    {
+      "id": "ObjectClear",
+      "label": "物体移除",
+      "summary": "根据输入图与目标掩码移除物体，并补全其后的背景。"
+    },
+    {
+      "id": "layerdecompose",
+      "label": "图层分解",
+      "summary": "把场景分解为完整背景与 RGBA 前景，再将两层叠回查看。"
+    }
+  ],
+  "cases": [
+    {
+      "id": "text-dragonfly",
+      "title": "薄翼蜻蜓",
+      "note": "换到黑底或白底，四片翅膜会透出底色，细翅脉和绿色躯干仍清晰。Alpha 视图里能看到翅膜与躯干的透明度差异。",
+      "task": "t2i",
+      "prompt": "Generate a transparent-background RGBA image. A single emerald dragonfly seen from above, all four long transparent veined wings spread symmetrically. A fine metallic turquoise body and delicate legs, specimen photography, entire insect in frame.",
+      "seed": 5201,
+      "width": 1024,
+      "height": 1024,
+      "showAlpha": true,
+      "input": null,
+      "outputs": [
+        {
+          "label": "生成图像",
+          "png": "media/omnialpha/text-dragonfly/layer-0.png",
+          "alpha": "media/omnialpha/text-dragonfly/alpha-0.png"
+        }
+      ],
+      "thumbnail": "media/omnialpha/text-dragonfly/thumbnail.webp"
+    },
+    {
+      "id": "text-glass-teapot",
+      "title": "琥珀玻璃茶壶",
+      "note": "沿着液面向上看，茶汤、空着的壶壁和木盖呈现不同的不透明度。壶把中央的大开口也能透出背景。",
+      "task": "t2i",
+      "prompt": "Generate a transparent-background RGBA image. A round amber glass teapot with a broad curved transparent handle and a short spout, half filled with golden tea. Glass rim highlights and a dark walnut lid, full object shown in three-quarter view.",
+      "seed": 5204,
+      "width": 1024,
+      "height": 1024,
+      "showAlpha": true,
+      "input": null,
+      "outputs": [
+        {
+          "label": "生成图像",
+          "png": "media/omnialpha/text-glass-teapot/layer-0.png",
+          "alpha": "media/omnialpha/text-glass-teapot/alpha-0.png"
+        }
+      ],
+      "thumbnail": "media/omnialpha/text-glass-teapot/thumbnail.webp"
+    },
+    {
+      "id": "text-pocket-watch",
+      "title": "黄铜怀表与表链",
+      "note": "表盖和表盘构成实心主体，右侧的链条围出空隙。切换棋盘和白底可以检查链环边缘。",
+      "task": "t2i",
+      "prompt": "Generate a transparent-background RGBA image. An open antique brass pocket watch with a cream enamel clock face, black Roman numerals and a delicate winding chain curling beside it. Full isolated object, finely engraved metal, studio product photography.",
+      "seed": 5202,
+      "width": 1024,
+      "height": 1024,
+      "showAlpha": true,
+      "input": null,
+      "outputs": [
+        {
+          "label": "生成图像",
+          "png": "media/omnialpha/text-pocket-watch/layer-0.png",
+          "alpha": "media/omnialpha/text-pocket-watch/alpha-0.png"
+        }
+      ],
+      "thumbnail": "media/omnialpha/text-pocket-watch/thumbnail.webp"
+    },
+    {
+      "id": "text-orchid",
+      "title": "一枝白色蝴蝶兰",
+      "note": "黑底衬出白色花瓣和细花梗，浅色背景则便于观察紫红花心与花苞。下载的 PNG 保留花朵之间的透明空隙。",
+      "task": "t2i",
+      "prompt": "Generate a transparent-background RGBA image. A single arching stem of white moth orchids, five ivory flowers with magenta throats, two unopened green buds and a slender curved stem. The whole spray in view, realistic botanical photography.",
+      "seed": 5203,
+      "width": 1024,
+      "height": 1024,
+      "showAlpha": true,
+      "input": null,
+      "outputs": [
+        {
+          "label": "生成图像",
+          "png": "media/omnialpha/text-orchid/layer-0.png",
+          "alpha": "media/omnialpha/text-orchid/alpha-0.png"
+        }
+      ],
+      "thumbnail": "media/omnialpha/text-orchid/thumbnail.webp"
+    },
+    {
+      "id": "auto-chair",
+      "title": "庭院金属椅",
+      "note": "对照原图中的绿篱，观察抠图后椅背条板之间、扶手下方和细椅腿围成的开口。",
+      "task": "automatting",
+      "prompt": "Automatically matte this image and extract the foreground with a physically accurate alpha channel that preserves true transparency and fine details.",
+      "seed": 4202,
+      "width": 864,
+      "height": 576,
+      "showAlpha": true,
+      "input": "media/omnialpha/auto-chair/input.png",
+      "outputs": [
+        {
+          "label": "抠图结果",
+          "png": "media/omnialpha/auto-chair/layer-0.png",
+          "alpha": "media/omnialpha/auto-chair/alpha-0.png"
+        }
+      ],
+      "thumbnail": "media/omnialpha/auto-chair/thumbnail.webp"
+    },
+    {
+      "id": "auto-rabbit",
+      "title": "草地上的长毛兔",
+      "note": "耳尖和面颊外侧有细长绒毛。黑底上容易看到它们伸出轮廓的位置，Alpha 视图能看出这些边缘逐渐变淡。",
+      "task": "automatting",
+      "prompt": "Automatically matte this image and extract the foreground with a physically accurate alpha channel that preserves true transparency and fine details.",
+      "seed": 4200,
+      "width": 864,
+      "height": 576,
+      "showAlpha": true,
+      "input": "media/omnialpha/auto-rabbit/input.png",
+      "outputs": [
+        {
+          "label": "抠图结果",
+          "png": "media/omnialpha/auto-rabbit/layer-0.png",
+          "alpha": "media/omnialpha/auto-rabbit/alpha-0.png"
+        }
+      ],
+      "thumbnail": "media/omnialpha/auto-rabbit/thumbnail.webp"
+    },
+    {
+      "id": "auto-cup",
+      "title": "窗边的草莓茶杯",
+      "note": "茶杯与杯内的草莓被一起提取。右侧卷曲的杯柄留有细小空洞，换底后可以逐一辨认。",
+      "task": "automatting",
+      "prompt": "Automatically matte this image and extract the foreground with a physically accurate alpha channel that preserves true transparency and fine details.",
+      "seed": 4204,
+      "width": 864,
+      "height": 576,
+      "showAlpha": true,
+      "input": "media/omnialpha/auto-cup/input.png",
+      "outputs": [
+        {
+          "label": "抠图结果",
+          "png": "media/omnialpha/auto-cup/layer-0.png",
+          "alpha": "media/omnialpha/auto-cup/alpha-0.png"
+        }
+      ],
+      "thumbnail": "media/omnialpha/auto-cup/thumbnail.webp"
+    },
+    {
+      "id": "auto-antelope",
+      "title": "草丛中的羚羊",
+      "note": "两支弯角在原图中和枯草颜色接近。抠图后，角尖、耳朵和下颌轮廓都能单独查看。",
+      "task": "automatting",
+      "prompt": "Automatically matte this image and extract the foreground with a physically accurate alpha channel that preserves true transparency and fine details.",
+      "seed": 4201,
+      "width": 896,
+      "height": 544,
+      "showAlpha": true,
+      "input": "media/omnialpha/auto-antelope/input.png",
+      "outputs": [
+        {
+          "label": "抠图结果",
+          "png": "media/omnialpha/auto-antelope/layer-0.png",
+          "alpha": "media/omnialpha/auto-antelope/alpha-0.png"
+        }
+      ],
+      "thumbnail": "media/omnialpha/auto-antelope/thumbnail.webp"
+    },
+    {
+      "id": "ref-bag",
+      "title": "同图选皮包",
+      "note": "文字指定桌面右上角的黑色皮包。结果保留了包和提手的原位置，可以接着打开「同图选手表」对照。",
+      "task": "refmatting",
+      "prompt": "Extract the object described by the text, preserving fine details and transparency: the black leather bag in the upper right",
+      "seed": 4182,
+      "width": 864,
+      "height": 576,
+      "showAlpha": true,
+      "input": "media/omnialpha/ref-bag/input.png",
+      "outputs": [
+        {
+          "label": "指定前景",
+          "png": "media/omnialpha/ref-bag/layer-0.png",
+          "alpha": "media/omnialpha/ref-bag/alpha-0.png"
+        }
+      ],
+      "thumbnail": "media/omnialpha/ref-bag/thumbnail.webp"
+    },
+    {
+      "id": "ref-watch",
+      "title": "同图选手表",
+      "note": "沿用上一例的照片和随机种子，把文字换成右下角的黑表带手表，提取结果随之切换到小表盘和表带。",
+      "task": "refmatting",
+      "prompt": "Extract the object described by the text, preserving fine details and transparency: the small wristwatch with a black strap near the bottom right",
+      "seed": 4182,
+      "width": 864,
+      "height": 576,
+      "showAlpha": true,
+      "input": "media/omnialpha/ref-watch/input.png",
+      "outputs": [
+        {
+          "label": "指定前景",
+          "png": "media/omnialpha/ref-watch/layer-0.png",
+          "alpha": "media/omnialpha/ref-watch/alpha-0.png"
+        }
+      ],
+      "thumbnail": "media/omnialpha/ref-watch/thumbnail.webp"
+    },
+    {
+      "id": "ref-cockatoo",
+      "title": "摄影师肩上的白鹦鹉",
+      "note": "鸟与摄影师肩膀相接。文字指向画面上方的鸟，输出可以单独查看它的喙、羽冠和尾羽。",
+      "task": "refmatting",
+      "prompt": "Extract the object described by the text, preserving fine details and transparency: the cute bird on the top of the image",
+      "seed": 4205,
+      "width": 864,
+      "height": 576,
+      "showAlpha": true,
+      "input": "media/omnialpha/ref-cockatoo/input.png",
+      "outputs": [
+        {
+          "label": "指定前景",
+          "png": "media/omnialpha/ref-cockatoo/layer-0.png",
+          "alpha": "media/omnialpha/ref-cockatoo/alpha-0.png"
+        }
+      ],
+      "thumbnail": "media/omnialpha/ref-cockatoo/thumbnail.webp"
+    },
+    {
+      "id": "ref-white-shirt",
+      "title": "双人画面选白衬衫",
+      "note": "画面里有两名戴墨镜的人。指令用位置与衣着指定左侧人物，输出保留白衬衫、手臂与裤子的外轮廓。",
+      "task": "refmatting",
+      "prompt": "Extract the object described by the text, preserving fine details and transparency: a man with sunglasses and white shirt located on the left side of the photo",
+      "seed": 42,
+      "width": 704,
+      "height": 736,
+      "showAlpha": true,
+      "input": "media/omnialpha/ref-white-shirt/input.png",
+      "outputs": [
+        {
+          "label": "指定前景",
+          "png": "media/omnialpha/ref-white-shirt/layer-0.png",
+          "alpha": "media/omnialpha/ref-white-shirt/alpha-0.png"
+        }
+      ],
+      "thumbnail": "media/omnialpha/ref-white-shirt/thumbnail.webp"
+    },
+    {
+      "id": "clear-tree",
+      "title": "移除草坡上的树",
+      "note": "切到「移除区域」可见掩码只覆盖树冠和树干。结果同时补回了天空、草地，以及原先被长树影压暗的区域。",
+      "task": "ObjectClear",
+      "prompt": "Use the first image as the source scene and the second image as the object mask. Remove the masked object and all of its associated effects, including shadows, reflections, highlights, contact traces, and residual artifacts, even when these effects extend beyond the mask. Reconstruct the clean base background as if the object had never been present.",
+      "seed": 4215,
+      "width": 512,
+      "height": 512,
+      "showAlpha": false,
+      "input": "media/omnialpha/clear-tree/input.png",
+      "outputs": [
+        {
+          "label": "移除结果",
+          "png": "media/omnialpha/clear-tree/layer-0.png",
+          "alpha": "media/omnialpha/clear-tree/alpha-0.png"
+        }
+      ],
+      "mask": "media/omnialpha/clear-tree/mask.png",
+      "thumbnail": "media/omnialpha/clear-tree/thumbnail.webp"
+    },
+    {
+      "id": "clear-waterfowl",
+      "title": "移除近处的白鹅",
+      "note": "掩码选中近处的白鹅。输出补回了它占据的水面，远处另一只白色水鸟和周围水纹仍可对照。",
+      "task": "ObjectClear",
+      "prompt": "Use the first image as the source scene and the second image as the object mask. Remove the masked object and all of its associated effects, including shadows, reflections, highlights, contact traces, and residual artifacts, even when these effects extend beyond the mask. Reconstruct the clean base background as if the object had never been present.",
+      "seed": 4213,
+      "width": 512,
+      "height": 512,
+      "showAlpha": false,
+      "input": "media/omnialpha/clear-waterfowl/input.png",
+      "outputs": [
+        {
+          "label": "移除结果",
+          "png": "media/omnialpha/clear-waterfowl/layer-0.png",
+          "alpha": "media/omnialpha/clear-waterfowl/alpha-0.png"
+        }
+      ],
+      "mask": "media/omnialpha/clear-waterfowl/mask.png",
+      "thumbnail": "media/omnialpha/clear-waterfowl/thumbnail.webp"
+    },
+    {
+      "id": "clear-chair",
+      "title": "移除户外折叠椅",
+      "note": "掩码沿着椅布、支架和细椅脚展开。对照输出，可以检查椅子下方的地面纹理、斜线以及右侧原本的投影。",
+      "task": "ObjectClear",
+      "prompt": "Use the first image as the source scene and the second image as the object mask. Remove the masked object and all of its associated effects, including shadows, reflections, highlights, contact traces, and residual artifacts, even when these effects extend beyond the mask. Reconstruct the clean base background as if the object had never been present.",
+      "seed": 4211,
+      "width": 512,
+      "height": 512,
+      "showAlpha": false,
+      "input": "media/omnialpha/clear-chair/input.png",
+      "outputs": [
+        {
+          "label": "移除结果",
+          "png": "media/omnialpha/clear-chair/layer-0.png",
+          "alpha": "media/omnialpha/clear-chair/alpha-0.png"
+        }
+      ],
+      "mask": "media/omnialpha/clear-chair/mask.png",
+      "thumbnail": "media/omnialpha/clear-chair/thumbnail.webp"
+    },
+    {
+      "id": "clear-kettle",
+      "title": "移除茶几上的水壶",
+      "note": "水壶挡住了桌沿上方的一部分靠垫和桌面。移除后可以沿木纹与靠垫线条检查补全部分，右侧红盒仍在。",
+      "task": "ObjectClear",
+      "prompt": "Use the first image as the source scene and the second image as the object mask. Remove the masked object and all of its associated effects, including shadows, reflections, highlights, contact traces, and residual artifacts, even when these effects extend beyond the mask. Reconstruct the clean base background as if the object had never been present.",
+      "seed": 4214,
+      "width": 512,
+      "height": 512,
+      "showAlpha": false,
+      "input": "media/omnialpha/clear-kettle/input.png",
+      "outputs": [
+        {
+          "label": "移除结果",
+          "png": "media/omnialpha/clear-kettle/layer-0.png",
+          "alpha": "media/omnialpha/clear-kettle/alpha-0.png"
+        }
+      ],
+      "mask": "media/omnialpha/clear-kettle/mask.png",
+      "thumbnail": "media/omnialpha/clear-kettle/thumbnail.webp"
+    },
+    {
+      "id": "layers-violin",
+      "title": "石廊中的小提琴",
+      "note": "前景层保留了琴身与琴颈，背景层补回了它遮住的石廊和台阶。切到「两层合成」可对照琴在原场景中的位置。",
+      "task": "layerdecompose",
+      "prompt": "Decompose this image into an ordered back-to-front layer sequence: output the complete background first, then output complete RGBA foreground layers in depth order, where each foreground layer preserves the entire object rather than only its visible region, and the original image must be exactly reconstructed by sequentially alpha-compositing these layers one by one from back to front.",
+      "seed": 4216,
+      "width": 576,
+      "height": 576,
+      "showAlpha": true,
+      "input": "media/omnialpha/layers-violin/input.png",
+      "outputs": [
+        {
+          "label": "背景层",
+          "png": "media/omnialpha/layers-violin/layer-0.png",
+          "alpha": "media/omnialpha/layers-violin/alpha-0.png"
+        },
+        {
+          "label": "前景层",
+          "png": "media/omnialpha/layers-violin/layer-1.png",
+          "alpha": "media/omnialpha/layers-violin/alpha-1.png"
+        }
+      ],
+      "composite": {
+        "label": "两层合成",
+        "png": "media/omnialpha/layers-violin/composite.png",
+        "alpha": "media/omnialpha/layers-violin/alpha-composite.png"
+      },
+      "thumbnail": "media/omnialpha/layers-violin/thumbnail.webp"
+    },
+    {
+      "id": "layers-poster",
+      "title": "漫画海报的标题字",
+      "note": "粗体字连同黑色描边进入前景层，红色爆炸形和蓝底保留在背景层。分开查看可以辨认哪些笔画属于标题。",
+      "task": "layerdecompose",
+      "prompt": "Decompose this image into an ordered back-to-front layer sequence: output the complete background first, then output complete RGBA foreground layers in depth order, where each foreground layer preserves the entire object rather than only its visible region, and the original image must be exactly reconstructed by sequentially alpha-compositing these layers one by one from back to front.",
+      "seed": 4219,
+      "width": 576,
+      "height": 576,
+      "showAlpha": true,
+      "input": "media/omnialpha/layers-poster/input.png",
+      "outputs": [
+        {
+          "label": "背景层",
+          "png": "media/omnialpha/layers-poster/layer-0.png",
+          "alpha": "media/omnialpha/layers-poster/alpha-0.png"
+        },
+        {
+          "label": "前景层",
+          "png": "media/omnialpha/layers-poster/layer-1.png",
+          "alpha": "media/omnialpha/layers-poster/alpha-1.png"
+        }
+      ],
+      "composite": {
+        "label": "两层合成",
+        "png": "media/omnialpha/layers-poster/composite.png",
+        "alpha": "media/omnialpha/layers-poster/alpha-composite.png"
+      },
+      "thumbnail": "media/omnialpha/layers-poster/thumbnail.webp"
+    },
+    {
+      "id": "layers-courtyard",
+      "title": "童车与小水桶",
+      "note": "童车和水桶作为同一前景层输出。背景层留下树篱与铺地，重新叠合可以检查车轮、小桶提手与砖缝的位置。",
+      "task": "layerdecompose",
+      "prompt": "Decompose this image into an ordered back-to-front layer sequence: output the complete background first, then output complete RGBA foreground layers in depth order, where each foreground layer preserves the entire object rather than only its visible region, and the original image must be exactly reconstructed by sequentially alpha-compositing these layers one by one from back to front.",
+      "seed": 42,
+      "width": 576,
+      "height": 576,
+      "showAlpha": true,
+      "input": "media/omnialpha/layers-courtyard/input.png",
+      "outputs": [
+        {
+          "label": "背景层",
+          "png": "media/omnialpha/layers-courtyard/layer-0.png",
+          "alpha": "media/omnialpha/layers-courtyard/alpha-0.png"
+        },
+        {
+          "label": "前景层",
+          "png": "media/omnialpha/layers-courtyard/layer-1.png",
+          "alpha": "media/omnialpha/layers-courtyard/alpha-1.png"
+        }
+      ],
+      "composite": {
+        "label": "两层合成",
+        "png": "media/omnialpha/layers-courtyard/composite.png",
+        "alpha": "media/omnialpha/layers-courtyard/alpha-composite.png"
+      },
+      "thumbnail": "media/omnialpha/layers-courtyard/thumbnail.webp"
+    },
+    {
+      "id": "layers-birthday",
+      "title": "灯光贺卡的祝福字",
+      "note": "前景层单独保留了两行祝福文字，背景层保留彩色光点。把它们叠回去，可以核对文字与光点的遮挡关系。",
+      "task": "layerdecompose",
+      "prompt": "Decompose this image into an ordered back-to-front layer sequence: output the complete background first, then output complete RGBA foreground layers in depth order, where each foreground layer preserves the entire object rather than only its visible region, and the original image must be exactly reconstructed by sequentially alpha-compositing these layers one by one from back to front.",
+      "seed": 4218,
+      "width": 576,
+      "height": 576,
+      "showAlpha": true,
+      "input": "media/omnialpha/layers-birthday/input.png",
+      "outputs": [
+        {
+          "label": "背景层",
+          "png": "media/omnialpha/layers-birthday/layer-0.png",
+          "alpha": "media/omnialpha/layers-birthday/alpha-0.png"
+        },
+        {
+          "label": "前景层",
+          "png": "media/omnialpha/layers-birthday/layer-1.png",
+          "alpha": "media/omnialpha/layers-birthday/alpha-1.png"
+        }
+      ],
+      "composite": {
+        "label": "两层合成",
+        "png": "media/omnialpha/layers-birthday/composite.png",
+        "alpha": "media/omnialpha/layers-birthday/alpha-composite.png"
+      },
+      "thumbnail": "media/omnialpha/layers-birthday/thumbnail.webp"
+    }
+  ],
+  "series": "Alpha 透明生成系列"
+}
