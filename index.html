@@ -307,7 +307,7 @@
     </span>
       <header class="post-header">
         <h2 class="post-title" itemprop="name headline">
-          <a href="/2024/12/11/%E7%A7%91%E7%A0%94%E5%BF%AB%E8%AE%AF/" class="post-title-link" itemprop="url">2023-2025年CVML实验室科研成果展示</a>
+          <a href="/2024/12/11/%E7%A7%91%E7%A0%94%E5%BF%AB%E8%AE%AF/" class="post-title-link" itemprop="url">2023-2027年CVML实验室科研成果展示</a>
         </h2>
 
         <div class="post-meta-container">
@@ -325,7 +325,7 @@
         <i class="far fa-calendar-check"></i>
       </span>
       <span class="post-meta-item-text">Edited on</span>
-      <time title="Modified: 2026-11-29 00:38:58" itemprop="dateModified" datetime="2026-11-29T00:38:58+08:00">2026-11-29</time>
+      <time title="Modified: 2026-12-04 09:18:50" itemprop="dateModified" datetime="2026-12-04T09:18:50+08:00">2026-12-04</time>
     </span>
 
   
@@ -339,6 +339,249 @@
     
     <div class="post-body" itemprop="articleBody">
           <div class="note primary"><h2
+id="aaai2027-worldroll-from-privileged-camera-trajectories-to-pose-free-world-rollouts"><a
+href="">AAAI2027: WorldRoll: From Privileged Camera Trajectories to
+Pose-Free World Rollouts</a></h2>
+<h3 id="author-宋柏君">Author: 宋柏君</h3>
+<h3 id="abstract">Abstract</h3>
+</div>
+<div class="note primary"><h2
+id="neurips2026-memory-grafting-scaling-language-model-pre-training-via-offline-conditional-memory"><a
+target="_blank" rel="noopener" href="https://arxiv.org/abs/2605.20948">NeurIPS2026: Memory Grafting:
+Scaling Language Model Pre-training via Offline Conditional
+Memory</a></h2>
+<h3 id="author-程润曦">Author: 程润曦</h3>
+<h3 id="abstract">Abstract</h3>
+<p>Scaling conditional memory offers a promising way to increase
+language-model capacity, but existing methods such as Engram learn large
+memory tables from scratch during pre-training, making memory scaling
+expensive and sometimes ineffective. We propose Memory Grafting, a
+conditional memory scaling method that utilizes frozen hidden states
+from a grafting model as conditional n-gram memory. Given frequent local
+n-grams, we run the grafting model offline, store final-token hidden
+representations as memory values, and let the recipient model retrieve
+them through exact longest-match suffix lookup. Retrieved memories are
+adapted by lightweight projections and gates, while a hash-based Engram
+fallback preserves coverage for unmatched contexts. Since the grafting
+model is only run offline and exact lookup has expected O(1) complexity
+with respect to memory-bank size, Memory Grafting expands external
+latent capacity with limited training and inference overhead.
+Experiments under matched recipient architectures and pre-training
+budgets show that Memory Grafting improves over both MoE and vanilla
+Engram baselines. In the 2.8B-scale setting, it improves the average
+benchmark score from 51.95 for MoE and 52.43 for vanilla Engram to
+53.86. In the 0.92B-scale setting, all grafting-model variants improve
+over the baselines, with Qwen3.5-35B-A3B giving the strongest gains.
+These results suggest that pretrained models can serve as reusable
+constructors of external latent memory, providing a practical step
+toward scaling future language models beyond trainable parameters
+alone.</p>
+</div>
+<div class="note primary"><h2
+id="neurips2026-where-what-why-and-importance-structured-defect-grounding-for-text-to-image-feedback"><a
+target="_blank" rel="noopener" href="https://arxiv.org/abs/2606.06113">NeurIPS2026: Where, What, Why,
+and Importance: Structured Defect Grounding for Text-to-Image
+Feedback</a></h2>
+<h3 id="author-张怀松">Author: 张怀松</h3>
+<h3 id="abstract">Abstract</h3>
+<p>Despite generating increasingly photorealistic images, text-to-image
+(T2I) models still exhibit localized, subtle, and structurally complex
+failures. Diagnosing these failures requires instance-level feedback
+that answers where a defect occurs, what type it is, why it is
+defective, and its importance to overall image quality. While recent
+dense-feedback methods move beyond scalar supervision, their
+heatmap-centric representations still formulate diagnosis as pixel-field
+regression, making it difficult to localize variable-cardinality defects
+and bind semantic reasons to individual failures. To address this
+representation bottleneck, we propose Structured Defect Grounding (SDG),
+which casts T2I diagnosis as structured set prediction by modeling each
+defect as a (location, type, reason, importance) tuple. To make this
+formulation trainable and measurable, we introduce SDG-30K, a 30K-image
+dataset with box-grounded annotations across four modern T2I generators,
+together with a dedicated evaluation protocol, SDG-Eval. Building on
+this structured representation, we further present a
+diagnosis-to-alignment framework in which a Vision-Language Model (VLM)
+serves as the SDG detector, and BoxFlow-GRPO converts predicted defect
+sets into box-derived, importance-weighted spatial rewards for diffusion
+model alignment. Extensive experiments show that our SDG detector
+outperforms leading proprietary VLMs on structured defect grounding,
+while SDG-guided rewards consistently improve T2I alignment and support
+localized image refinement. These results establish SDG as a unified,
+instance-level interface for diagnosing, evaluating, and enhancing
+modern generative models.</p>
+</div>
+<div class="note primary"><h2
+id="neurips2026-physremover-a-unified-framework-for-physically-realistic-object-removal"><a
+target="_blank" rel="noopener" href="https://openreview.net/forum?id=JWm5dYMjFu">NeurIPS2026:
+PhysRemover: A Unified Framework for Physically Realistic Object
+Removal</a></h2>
+<h3 id="author-岳东旭金为轩">Author: 岳东旭，金为轩</h3>
+<h3 id="abstract">Abstract</h3>
+<p>While diffusion models have revolutionized image generation and
+editing, achieving physically realistic object removal remains a
+challenge. Physically realistic object removal posits that if an object
+ceases to exist, all its directly associated transient physical effects
+must also vanish. However, existing methods either confine the removal
+strictly to the masked region or limit "side effects" to simple shadows
+and reflections, ignoring complex interactions like caustics, emitted
+light, and volumetric media. Furthermore, they struggle with transparent
+objects, destroying the underlying background semantics. To bridge these
+gaps, we formalize the task of physically realistic object removal and
+propose PhysRemover, a unified framework addressing both the elimination
+of objects with their physical effects and the handling of transparent
+materials. Specifically, we incorporate an In-Context Contrastive
+Guidance mechanism guided by both masked and unmasked image, coupled
+with a Learnable Removal Trigger. This design effectively resolves the
+conflict between erasing the object and its physical side effects, and
+preserving the underlying background. Furthermore, we introduce
+PhyTrace, a large-scale image dataset capturing diverse physical
+effects, along with two benchmarks tailored for the proposed task of
+physically realistic object removal. Additionally, we develop a novel
+metric, PhysRM, for evaluating object removal quality, establishing a
+new standard for physically realistic image editing. Extensive
+experiments demonstrate that PhysRemover effectively eliminates objects
+and their physical side effects while faithfully preserving the
+background when removing transparent objects, outperforming existing
+methods in these challenging settings.</p>
+</div>
+<div class="note primary"><h2
+id="neurips2026-crossid-cross-supervised-spatio-temporal-gated-fusion-for-personalized-portrait-generation"><a
+target="_blank" rel="noopener" href="https://openreview.net/forum?id=fYVQT7T0IU">NeurIPS2026: CrossID:
+Cross-Supervised Spatio-Temporal Gated Fusion for Personalized Portrait
+Generation</a></h2>
+<h3 id="author-岳东旭">Author: 岳东旭</h3>
+<h3 id="abstract">Abstract</h3>
+<p>Personalized portrait generation aims to synthesize portraits that
+align with both the identity of the reference face and the semantics of
+the text. However, existing methods suffer from two critical challenges.
+First, they exhibit a trade-off between ID fidelity and text
+controllability. We identify that this limitation stems from the
+self-supervised training, where the model learns a trivial mapping
+rather than understand identity. Second, despite exploring various
+encoding strategies, recent approaches still tend to discard
+fine-grained facial details. To address these challenges, we propose
+CrossID-11M, a large-scale curated portrait dataset comprising 11
+million images with high-quality annotations, paired with millions of
+identity-preserving face video clips. Furthermore, we introduce CrossID,
+a novel framework integrating a lightweight GatedFaceAdapter and a
+cross-supervised training paradigm. Additionally, we establish
+CrossID-Bench alongside new VLM-based evaluation metrics. Extensive
+experiments demonstrate that CrossID successfully breaks the trade-off
+between ID fidelity and controllability, achieving state-of-the-art
+performance by producing photorealistic images with faithfully preserved
+ID details.</p>
+</div>
+<div class="note primary"><h2
+id="neurips2026-searchv-evolutionary-fine-grained-visual-token-skipping-for-efficient-vision-language-models"><a
+target="_blank" rel="noopener" href="https://openreview.net/forum?id=hiy8FQrDmX">NeurIPS2026: SearchV:
+Evolutionary Fine-Grained Visual-Token Skipping for Efficient
+Vision-Language Models</a></h2>
+<h3 id="author-陈新睿">Author: 陈新睿</h3>
+<h3 id="abstract">Abstract</h3>
+<p>Large vision-language models (VLMs) incur substantial computational
+costs due to massive parameter counts and the deep propagation of long
+visual sequences. While recent studies highlight visual token
+redundancy, existing methods often rely on local heuristics or coarse
+skipping policies that treat Transformer layers as isolated units,
+thereby limiting the optimization landscape. We propose SearchV, a
+framework that redefines VLM acceleration as a discrete policy search
+problem guided by a holistic fidelity objective. Central to our approach
+is Global Contribution (GC) fitness, a metric that captures end-to-end
+performance drift induced by complete skipping configurations rather
+than isolated components. By leveraging a fine-grained search space and
+evolutionary mutation that decouple attention and feed-forward pathways,
+SearchV identifies surgical interventions that preserve multi-benchmark
+robustness more effectively. Experimental results demonstrate that
+SearchV defines a new efficiency frontier for VLMs. Notably, optimized
+13B policies exceed the vanilla 7B average score while using fewer
+decoder FLOPs, showing that global structural optimization can retain
+high-capacity accuracy under heavy compression.</p>
+</div>
+<div class="note primary"><h2
+id="eccv2026-sama-factorized-semantic-anchoring-and-motion-alignment-for-instruction-guided-video-editing"><a
+target="_blank" rel="noopener" href="https://arxiv.org/abs/2603.19228">ECCV2026: SAMA: Factorized
+Semantic Anchoring and Motion Alignment for Instruction-Guided Video
+Editing</a></h2>
+<h3 id="author-张欣瑶">Author: 张欣瑶</h3>
+<h3 id="abstract">Abstract</h3>
+<p>Current instruction-guided video editing models struggle to
+simultaneously balance precise semantic modifications with faithful
+motion preservation. While existing approaches rely on injecting
+explicit external priors (e.g., VLM features or structural conditions)
+to mitigate these issues, this reliance severely bottlenecks model
+robustness and generalization. To overcome this limitation, we present
+SAMA (factorized Semantic Anchoring and Motion Alignment), a framework
+that factorizes video editing into semantic anchoring and motion
+modeling. First, we introduce Semantic Anchoring, which establishes a
+reliable visual anchor by jointly predicting semantic tokens and video
+latents at sparse anchor frames, enabling purely instruction-aware
+structural planning. Second, Motion Alignment pre-trains the same
+backbone on motion-centric video restoration pretext tasks (cube
+inpainting, speed perturbation, and tube shuffle), enabling the model to
+internalize temporal dynamics directly from raw videos. SAMA is
+optimized with a two-stage pipeline: a factorized pre-training stage
+that learns inherent semantic-motion representations without paired
+video-instruction editing data, followed by supervised fine-tuning on
+paired editing data. Remarkably, the factorized pre-training alone
+already yields strong zero-shot video editing ability, validating the
+proposed factorization. SAMA achieves state-of-the-art performance among
+open-source models and is competitive with leading commercial systems
+(e.g., Kling-Omni). Code, models, and datasets will be released.</p>
+</div>
+<div class="note primary"><h2
+id="eccv2026-mg-rwkv-multi-grained-context-aware-rwkv-for-temporal-forgery-localization"><a
+target="_blank" rel="noopener" href="https://arxiv.org/abs/2607.00902">ECCV2026: MG-RWKV: Multi-Grained
+Context-Aware RWKV for Temporal Forgery Localization</a></h2>
+<h3 id="author-倪靖宸">Author: 倪靖宸</h3>
+<h3 id="abstract">Abstract</h3>
+<p>Driven by Artificial Intelligence-Generated Content (AIGC), the
+authenticity of audio-visual content is facing severe challenges.
+Temporal Forgery Localization (TFL) aims to precisely identify
+manipulated segments within untrimmed sequences. However, existing
+methods are limited by CNNs' local receptive fields or Transformers'
+quadratic complexity, while emerging linear models often struggle to
+balance global authentic context compression with local abrupt forgery
+perception. To address this, we propose MG-RWKV, a multi-granularity
+framework that leverages the data-dependent state evolution of RWKV to
+achieve efficient full-sequence processing with O(T) complexity. Our
+framework features three core innovations: (1) a Bidirectional RWKV
+architecture that captures bidirectional temporal contexts without
+quadratic overhead; (2) a Multi-Granularity Mixture of Experts (MG-MoE)
+that performs dynamic routing over explicit temporal receptive fields,
+adaptively selecting granularities based on forgery duration to
+significantly enhance decision interpretability; and (3)
+Cross-Granularity Consistency (CGC), which aligns adjacent feature
+pyramid levels through hierarchical scale-wise pairing and spatial
+boundary-aware weighting, effectively reducing false positives in
+authentic regions. Extensive experiments on Lav-DF, TVIL, and Psynd
+datasets demonstrate that MG-RWKV achieves state-of-the-art performance
+with low computational cost.</p>
+</div>
+<div class="note primary"><h2
+id="eccv2026-beyond-categorical-matching-intra-class-graded-relevance-estimation-for-cross-modal-3d-retrieval"><a
+target="_blank" rel="noopener" href="https://link.springer.com/chapter/10.1007/978-3-032-37553-7_23">ECCV2026:
+Beyond Categorical Matching: Intra-Class Graded Relevance Estimation for
+Cross-Modal 3D Retrieval</a></h2>
+<h3 id="author-刘顺宁">Author: 刘顺宁</h3>
+<h3 id="abstract">Abstract</h3>
+<p>Mainstream 3D asset retrieval relies predominantly on category-level
+matching, overlooking intra-class variations in geometry, style, and
+texture critical for real-world applications. To address this, we
+redefine retrieval from binary categorical matching to intra-class
+graded relevance estimation, treating relevance as a continuous variable
+to capture fine-grained semantic nuances. We propose a tri-modal encoder
+incorporating a Semantic Conditioned Interaction module for cross-modal
+fusion and a Query-Guided Mixture-of-Experts module for dynamic modality
+weighting. This design explicitly decouples intra-class variations and
+prevents semantic collapse via a re-parameterization mechanism.
+Furthermore, we introduce an automated, scalable benchmark generation
+framework driven by a Multimodal Large Language Model to synthesize
+high-quality soft relevance labels, proposing a new benchmark: INGRE.
+Extensive experiments demonstrate our method achieves state-of-the-art
+results on INGRE while maintaining superior performance and robustness
+on standard classification tasks.</p>
+</div>
+<div class="note primary"><h2
 id="cvpr2026-love-me-love-my-label-rethinking-the-role-of-labels-in-prompt-retrieval-for-visual-in-context-learning"><a
 href="">CVPR2026: Love Me, Love My Label: Rethinking the Role of Labels
 in Prompt Retrieval for Visual In-Context Learning</a></h2>
