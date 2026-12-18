@@ -325,7 +325,7 @@
         <i class="far fa-calendar-check"></i>
       </span>
       <span class="post-meta-item-text">Edited on</span>
-      <time title="Modified: 2026-12-04 09:18:50" itemprop="dateModified" datetime="2026-12-04T09:18:50+08:00">2026-12-04</time>
+      <time title="Modified: 2026-12-18 20:52:18" itemprop="dateModified" datetime="2026-12-18T20:52:18+08:00">2026-12-18</time>
     </span>
 
   
@@ -339,6 +339,93 @@
     
     <div class="post-body" itemprop="articleBody">
           <div class="note primary"><h2
+id="iclr2027-vcap-hypergeometric-rewards-for-weak-to-strong-visual-captioning"><a
+target="_blank" rel="noopener" href="https://arxiv.org/abs/2605.28023">ICLR2027: VCap: Hypergeometric
+Rewards for Weak-to-Strong Visual Captioning</a></h2>
+<h3 id="author-卢星宇">Author: 卢星宇</h3>
+<h3 id="abstract">Abstract</h3>
+<p>Visual captioning requires models to capture visual content
+faithfully while minimizing both omission and hallucination. As the
+dominant paradigm for captioning, MLLMs have achieved strong performance
+through scaling and high-quality data. Recently, RL has emerged as a key
+route to driving MLLMs toward higher precision and broader coverage,
+however, existing reward designs for captioning fail to provide
+fine-grained and reliable signals for factual verification, limiting
+their effectiveness. To address this, we propose VCap, a
+Witness-Adjudicator reward that pairs the reference caption (a witness)
+with the visual signal (an adjudicator). By explicitly verifying factual
+consistency between the reference and policy-generated captions grounded
+in the visual signal, VCap delivers a reward signal with
+hypergeometric-distribution-level precision for caption quality
+verification. This design enables effective learning even from imperfect
+references, facilitating weak-to-strong generalization in RL training.
+In our experiments, an 8B model trained with VCap outperforms open- and
+closed-source SOTA models on multiple image and video captioning
+benchmarks. Human evaluation further confirms its strong alignment with
+factual correctness. Additionally, VCap improves MLLM perceptual
+capability, generalizes across tasks, and surpasses best-of-N
+distillation, challenging prior assumptions about RLVR.</p>
+</div>
+<div class="note primary"><h2
+id="iclr2027-shallow-queries-mature-values-depth-asynchronous-self-speculation-for-looped-transformers"><a
+target="_blank" rel="noopener" href="https://arxiv.org/abs/2609.34538">ICLR2027: Shallow Queries,
+Mature Values: Depth-Asynchronous Self-Speculation for Looped
+Transformers</a></h2>
+<h3 id="author-李广昊">Author: 李广昊</h3>
+<h3 id="abstract">Abstract</h3>
+<p>Looped Transformers reuse a shared block across recurrent depths,
+making autoregressive decoding expensive because every generated token
+requires many sequential recurrent passes. Self-speculative decoders
+reduce this cost by drafting at an early depth and verifying at full
+depth, but typically bind draft computation to prefix representations
+from the same recurrent depth. We find that queries and keys approach
+their final-depth representations earlier than values, and controlled
+prefix-channel interventions show that mature values substantially
+improve shallow draft predictions. Motivated by this asymmetry, we
+introduce Depth-Asynchronous Self-Speculation (DAS), which decouples the
+depth of draft computation from the depth of verified-prefix
+representations it reads. Its Mature-V primitive lets shallow queries
+retrieve full-depth prefix values without additional recurrent
+computation. We further develop DAS-Wave, which combines
+depth-asynchronous prefix reads with carried parallel refinement,
+progressive block growth, and an independent full-depth verifier. Across
+four recurrent-model checkpoints and mathematics and code workloads,
+DAS-Wave achieves 4.00–6.96× mean throughput speedup over paired
+full-depth autoregressive decoding in the same inference stack. These
+results identify prefix-information depth as an effective design axis
+for recurrent self-speculation.</p>
+</div>
+<div class="note primary"><h2
+id="iclr2027-rs-opsd-reliable-privileged-on-policy-self-distillation-for-ultra-high-resolution-remote-sensing-vqa"><a
+target="_blank" rel="noopener" href="https://arxiv.org/abs/2609.38072">ICLR2027: RS-OPSD: Reliable
+Privileged On-Policy Self-Distillation for Ultra-High-Resolution Remote
+Sensing VQA</a></h2>
+<h3 id="author-蒋铖杰">Author: 蒋铖杰</h3>
+<h3 id="abstract">Abstract</h3>
+<p>Ultra-high-resolution (UHR) remote sensing visual question answering
+(VQA) requires models to resolve small visual evidence within extremely
+large images. Existing approaches typically rely on token pruning,
+visual search, or tool-augmented reasoning at inference time. We instead
+investigate whether the benefit of zoom-in visual privilege can be
+internalized into the model. We introduce RS-OPSD, a reliable privileged
+on-policy self-distillation (OPSD) framework for UHR remote sensing VQA.
+To provide high-quality privileged information with explicit
+question-relevant evidence, we construct GeoEvidence-6K, containing
+6,750 VQA samples across seven task categories with evidence-region
+annotations, and develop Human Feedback-Guided Skill Refinement (HF-SR)
+for scalable annotation. To address context loss from tight crops and
+conflicting signals from imperfect teachers, RS-OPSD introduces
+Context-Preserving Visual Privilege (CPVP) and Correctness-Aligned
+Distillation (CAD). Without any additional visual search or tool calls
+at inference time, RS-OPSD achieves state-of-the-art (SOTA) performance
+on XLRS-Bench, MME-RealWorld-RS, and LRS-VQA, outperforming previous
+SOTA models of comparable scale by an average of 4.0 percentage points.
+Moreover, our 2B variant, RS-OPD-Lite, surpasses most 8B-scale models
+while achieving the fastest measured inference speed. Our Code,
+GeoEvidence-6K, and the model weights for RS-OPSD and RS-OPD-Lite are
+publicly available.</p>
+</div>
+<div class="note primary"><h2
 id="aaai2027-worldroll-from-privileged-camera-trajectories-to-pose-free-world-rollouts"><a
 href="">AAAI2027: WorldRoll: From Privileged Camera Trajectories to
 Pose-Free World Rollouts</a></h2>
